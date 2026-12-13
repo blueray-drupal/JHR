@@ -16,7 +16,6 @@
 }
 
 .faq-answers {
-    list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
@@ -25,8 +24,7 @@
 }
 
 .faq-answer {
-    position: relative;
-    padding-right: 22px;
+    margin: 0;
     color: var(--text-color);
     font-family: Cairo, sans-serif;
     font-size: 15px;
@@ -34,13 +32,11 @@
     line-height: 1.8;
 }
 
-.faq-answer::before {
-    content: "";
-    position: absolute;
-    top: 11px;
-    right: 4px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--heading-color);
+.faq-answer :is(ul, ol) {
+    margin: 8px 0 0;
+    padding-inline-start: 1.25em;
+}
+
+.faq-answer li {
+    margin: 0 0 6px;
 }

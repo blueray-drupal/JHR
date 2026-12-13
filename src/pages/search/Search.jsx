@@ -15,6 +15,8 @@ function Search() {
     const [query, setQuery] = useState(initialQuery);
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(Boolean(initialQuery.trim()));
+    const [searchError, setSearchError] = useState("");
+    const [searchFailed, setSearchFailed] = useState(false);
 
     useEffect(() => {
         const nextQuery = searchParams.get("q") || "";
@@ -34,12 +36,16 @@ function Search() {
             }
 
             setLoading(true);
+            setSearchFailed(false);
             try {
                 const items = await searchSite(term);
                 if (!cancelled) setResults(items);
             } catch (error) {
                 console.error("Search error:", error);
-                if (!cancelled) setResults([]);
+                if (!cancelled) {
+                    setResults(Array.isArray(error.partialResults) ? error.partialResults : []);
+                    setSearchFailed(true);
+                }
             } finally {
                 if (!cancelled) setLoading(false);
             }
@@ -55,12 +61,17 @@ function Search() {
         event.preventDefault();
         const term = inputValue.trim();
         if (!term) {
+            setSearchError("أدخل كلمة للبحث");
+            setSearchFailed(false);
             setSearchParams({});
             setQuery("");
             setResults([]);
+            document.getElementById("site-search-input")?.focus();
             return;
         }
 
+        setSearchError("");
+        setSearchFailed(false);
         setSearchParams({ q: term });
         setQuery(term);
     };
@@ -89,8 +100,13 @@ function Search() {
                             className="site-search-input"
                             placeholder={t("اكتب كلمة البحث...")}
                             value={inputValue}
-                            onChange={(e) => setInputValue(e.target.value)}
+                            onChange={(e) => {
+                                setInputValue(e.target.value);
+                                if (searchError) setSearchError("");
+                            }}
                             autoFocus
+                            aria-invalid={searchError ? true : undefined}
+                            aria-describedby={searchError ? "site-search-error" : undefined}
                         />
                         <button type="submit" className="site-search-submit">
                             {t("بحث")}
@@ -98,11 +114,23 @@ function Search() {
                     </div>
                 </form>
 
-                {loading && (
-                    <p className="site-search-status">{t("جاري البحث...")}</p>
+                {searchError && (
+                    <p id="site-search-error" className="site-search-status site-search-error" role="alert">
+                        {t(searchError)}
+                    </p>
                 )}
 
-                {!loading && query.trim() && (
+                {loading && (
+                    <p className="site-search-status" role="status">{t("جاري البحث...")}</p>
+                )}
+
+                {!loading && searchFailed && (
+                    <p className="site-search-status site-search-error" role="alert">
+                        {t("تعذر إتمام البحث. تحقق من الاتصال ثم أعد المحاولة.")}
+                    </p>
+                )}
+
+                {!loading && !searchFailed && query.trim() && (
                     <p className="site-search-status">
                         {results.length > 0
                             ? (lang === "en"
@@ -130,9 +158,9 @@ function Search() {
                                         {t(item.title)}
                                     </Link>
                                 </div>
-                                {item.description && (
+                                {t(item.description) ? (
                                     <p className="site-search-description">{t(item.description)}</p>
-                                )}
+                                ) : null}
                                 <button
                                     type="button"
                                     className="site-search-open"

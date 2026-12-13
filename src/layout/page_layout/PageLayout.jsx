@@ -2,14 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import Sidebar from "../../components/sidebar/Sidebar";
 import { Link, useLocation } from "react-router-dom";
 import { renderPageSkeleton, SidebarNavSkeleton } from "../../components/skeleton/PageSkeletons";
-import { resolveRouteMeta, usePageMeta } from "../../utils/pageMeta";
 import { useLanguage } from "../../context/LanguageContext";
 import "./PageLayout.css";
 
 const PageLayout = ({
     pageTitle,
-    pageMetaTitle,
-    pageMetaDescription,
     breadcrumb = [],
     sidebarTitle,
     sidebarItems = [],
@@ -20,11 +17,6 @@ const PageLayout = ({
 }) => {
     const location = useLocation();
     const { t, lang } = useLanguage();
-    const routeMeta = resolveRouteMeta(location.pathname);
-    usePageMeta({
-        title: pageMetaTitle || routeMeta.title || pageTitle,
-        description: pageMetaDescription || routeMeta.description,
-    });
     const backButton = location.pathname.startsWith("/gallery/")
     const shareMenuRef = useRef(null);
 
@@ -133,47 +125,56 @@ const PageLayout = ({
                                 })}
                             </nav>
 
-                            {showShare && (
-                                <div className="page-share-wrap" ref={shareMenuRef}>
-                                    <button
-                                        type="button"
-                                        className="page-share-btn"
-                                        onClick={toggleShareMenu}
-                                        aria-expanded={shareOpen}
-                                        aria-haspopup="menu"
-                                    >
-                                        {t("شارك")}
-                                    </button>
-                                    {shareOpen ? (
-                                        <div className="page-share-menu" role="menu">
-                                            <button
-                                                type="button"
-                                                className="page-share-option"
-                                                role="menuitem"
-                                                onClick={shareToFacebook}
-                                            >
-                                                {t("فيسبوك")}
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="page-share-option"
-                                                role="menuitem"
-                                                onClick={shareToWhatsApp}
-                                            >
-                                                {t("واتساب")}
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="page-share-option"
-                                                role="menuitem"
-                                                onClick={shareToInstagram}
-                                            >
-                                                {t("إنستغرام")}
-                                            </button>
-                                        </div>
-                                    ) : null}
-                                </div>
-                            )}
+                            <div className="page-header-actions">
+                                <button
+                                    type="button"
+                                    className="page-print-btn"
+                                    onClick={() => window.print()}
+                                >
+                                    {t("طباعة الصفحة")}
+                                </button>
+                                {showShare && (
+                                    <div className="page-share-wrap" ref={shareMenuRef}>
+                                        <button
+                                            type="button"
+                                            className="page-share-btn"
+                                            onClick={toggleShareMenu}
+                                            aria-expanded={shareOpen}
+                                            aria-haspopup="menu"
+                                        >
+                                            {t("شارك")}
+                                        </button>
+                                        {shareOpen ? (
+                                            <div className="page-share-menu" role="menu">
+                                                <button
+                                                    type="button"
+                                                    className="page-share-option"
+                                                    role="menuitem"
+                                                    onClick={shareToFacebook}
+                                                >
+                                                    {t("فيسبوك")}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="page-share-option"
+                                                    role="menuitem"
+                                                    onClick={shareToWhatsApp}
+                                                >
+                                                    {t("واتساب")}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="page-share-option"
+                                                    role="menuitem"
+                                                    onClick={shareToInstagram}
+                                                >
+                                                    {t("إنستغرام")}
+                                                </button>
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>

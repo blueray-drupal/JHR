@@ -3,6 +3,7 @@ import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { FactsHomeSkeleton } from '../../components/skeleton/PageSkeletons';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import { useLanguage } from '../../context/LanguageContext';
+import { visibleForSite } from '../../utils/contentLanguage';
 
 const baseUrl = drupalBaseUrl;
 
@@ -104,7 +105,10 @@ export default function Facts() {
                 const nodes = parseDrupalMultipleNodes(data, baseUrl);
                 const factsNode = nodes[0];
 
-                const items = (factsNode?.files ?? []).map((fact) => {
+                const items = (factsNode?.files ?? []).filter((fact) => {
+                    const label = fact.field_number || stripHtml(fact.body) || fact.title;
+                    return visibleForSite(label);
+                }).map((fact) => {
                     const label = fact.field_number ?? stripHtml(fact.body);
                     return {
                         id: fact.id,
@@ -137,6 +141,10 @@ export default function Facts() {
 
         return () => window.clearInterval(id);
     }, [facts]);
+
+    if (!loading && facts.length === 0) {
+        return null;
+    }
 
     if (loading) {
         return (

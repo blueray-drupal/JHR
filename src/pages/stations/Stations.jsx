@@ -75,6 +75,7 @@ function Stations() {
           style={{ backgroundImage: `url(${STATIONS_MAP_BG})` }}
         >
           <div className="stations-map">
+            <div className="stations-map-stage">
             <ul className="stations-markers">
               {stations.map((station) => {
                 if (!station.position) return null;
@@ -107,7 +108,23 @@ function Stations() {
                 );
               })}
             </ul>
+            </div>
           </div>
+
+          <ul className="stations-picker" aria-label={t("اختيار المحطة")}>
+            {stations.map((station) => (
+              <li key={station.id}>
+                <button
+                  type="button"
+                  className={activeStation?.id === station.id ? "is-active" : undefined}
+                  aria-pressed={activeStation?.id === station.id}
+                  onClick={() => setActiveBranch(station.branch)}
+                >
+                  {station.title}
+                </button>
+              </li>
+            ))}
+          </ul>
 
           {activeStation && (
             <aside ref={detailPanelRef} className="stations-detail-panel">
@@ -125,9 +142,11 @@ function Stations() {
                 </div>
               )}
 
-              <Link to={`/stations/${activeStation.id}`} className="stations-detail-link">
-                عرض تفاصيل المحطة
-              </Link>
+              {t("عرض تفاصيل المحطة") ? (
+                <Link to={`/stations/${activeStation.id}`} className="stations-detail-link">
+                  {t("عرض تفاصيل المحطة")}
+                </Link>
+              ) : null}
             </aside>
           )}
         </div>

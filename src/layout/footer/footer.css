@@ -113,6 +113,34 @@
     object-fit: contain;
 }
 
+.footer-rss-link {
+    position: relative;
+    color: #ffffff;
+}
+
+.footer-rss-link svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.footer-rss-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.footer-rss-link:focus-visible {
+    outline: 2px solid #c9933b;
+    outline-offset: 3px;
+}
+
 
 /* =========================================
    Main Footer
@@ -269,6 +297,71 @@
     object-fit: contain;
 }
 
+
+/* =========================================
+   File opening programs
+========================================= */
+
+.footer-file-apps {
+    width: 100%;
+    background: var(--surface-color);
+    color: var(--text-color);
+    border-top: 1px solid var(--border-color);
+}
+
+.footer-file-apps-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 14px 0 18px;
+    box-sizing: border-box;
+}
+
+.footer-file-apps-title {
+    margin: 0;
+    color: #11758d;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+.footer-file-apps-link {
+    color: #181818;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 22px;
+    text-decoration: underline;
+}
+
+.footer-file-apps-link:hover {
+    color: #11758d;
+}
+
+.footer-file-apps-link:focus-visible {
+    outline: 2px solid #c9933b;
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] .footer-file-apps {
+    background: var(--card-bg);
+}
+
+[data-theme="dark"] .footer-file-apps-title {
+    color: var(--link-color);
+}
+
+[data-theme="dark"] .footer-file-apps-link {
+    color: var(--text-color);
+}
+
+@media (max-width: 600px) {
+    .footer-file-apps-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+}
 
 /* =========================================
    Bottom Footer

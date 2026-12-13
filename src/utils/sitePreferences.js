@@ -7,8 +7,10 @@ export const DEFAULT_PREFERENCES = {
     highlightLinks: false,
     contrast: false,
     letterSpacing: false,
+    lineHeight: false,
     readableFont: false,
     readingGuide: false,
+    largeCursor: false,
 };
 
 export const FONT_SCALE_MIN = -3;
@@ -34,8 +36,10 @@ export function loadSitePreferences() {
             highlightLinks: Boolean(parsed.highlightLinks),
             contrast: Boolean(parsed.contrast),
             letterSpacing: Boolean(parsed.letterSpacing),
+            lineHeight: Boolean(parsed.lineHeight),
             readableFont: Boolean(parsed.readableFont),
             readingGuide: Boolean(parsed.readingGuide),
+            largeCursor: Boolean(parsed.largeCursor),
         };
     } catch {
         return { ...DEFAULT_PREFERENCES };
@@ -126,8 +130,10 @@ export function applySitePreferences(preferences) {
         highlightLinks: Boolean(preferences.highlightLinks),
         contrast: Boolean(preferences.contrast),
         letterSpacing: Boolean(preferences.letterSpacing),
+        lineHeight: Boolean(preferences.lineHeight),
         readableFont: Boolean(preferences.readableFont),
         readingGuide: Boolean(preferences.readingGuide),
+        largeCursor: Boolean(preferences.largeCursor),
     };
 
     applyThemeClasses(root, body, normalized.theme);
@@ -137,8 +143,10 @@ export function applySitePreferences(preferences) {
     setFlag(root, 'data-highlight-links', normalized.highlightLinks);
     setFlag(root, 'data-contrast', normalized.contrast);
     setFlag(root, 'data-letter-spacing', normalized.letterSpacing);
+    setFlag(root, 'data-line-height', normalized.lineHeight);
     setFlag(root, 'data-readable-font', normalized.readableFont);
     setFlag(root, 'data-reading-guide', normalized.readingGuide);
+    setFlag(root, 'data-large-cursor', normalized.largeCursor);
 
     saveSitePreferences(normalized);
     return normalized;

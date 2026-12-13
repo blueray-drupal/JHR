@@ -1,3 +1,26 @@
+.home-form-confirmation {
+  width: min(1100px, calc(100% - 32px));
+  margin: 16px auto;
+  padding: 16px 20px;
+  border: 2px solid #0d748d;
+  border-radius: 8px;
+  background: #f3fbfc;
+  color: #12343c;
+  font-family: Cairo, sans-serif;
+  line-height: 1.7;
+}
+
+.home-form-confirmation:focus {
+  outline: 3px solid #c9933b;
+  outline-offset: 3px;
+}
+
+.home-form-confirmation-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
 .news-ticker-bar {
   display: flex;
   align-items: center;
@@ -646,8 +669,19 @@ a.slider-btn:hover,
 .mySwiper .swiper-button-next,
 .mySwiper .swiper-button-prev {
   color: #ffffff;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mySwiper .swiper-button-next:focus-visible,
+.mySwiper .swiper-button-prev:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .mySwiper .swiper-button-next::after,

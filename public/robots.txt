@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: http://jhr.com.dedi8785.your-server.de/sitemap.xml

@@ -60,6 +60,12 @@ export default defineConfig(({ mode }) => {
           cookieDomainRewrite: 'localhost',
           followRedirects: false,
         },
+        '/rss.xml': {
+          target: drupalUrl,
+          changeOrigin: true,
+          secure: drupalUrl.startsWith('https'),
+          rewrite: () => '/jhr-news/rss.xml',
+        },
         // ✅ Proxy for custom file upload module — NO rewrite, path stays as-is
         '/webform-file-upload': {
           target: drupalUrl,

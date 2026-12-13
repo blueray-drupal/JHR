@@ -1,5 +1,6 @@
 import { drupalApi } from './axios.config.js';
 import { EN } from '../../i18n/dictionary.js';
+import { visibleForSite } from '../../utils/contentLanguage.js';
 
 const stripHtml = (html = '') =>
   String(html || '')
@@ -217,13 +218,17 @@ async function searchNodesByTitle(type, query) {
 }
 
 function mapDrupalResults(nodes, config) {
-  return nodes.map((node) => ({
+  return nodes.flatMap((node) => {
+    const title = node.attributes.title;
+    if (!visibleForSite(title)) return [];
+    return [{
     id: node.id,
-    title: node.attributes.title,
+    title,
     path: config.getPath(node),
     badge: config.badge,
     description: config.getDescription(node) || config.badge,
-  }));
+    }];
+  });
 }
 
 export async function searchSite(query) {
@@ -247,6 +252,12 @@ export async function searchSite(query) {
       return mapDrupalResults(nodes, config);
     })
   );
+
+  if (drupalBatches.length > 0 && drupalBatches.every((batch) => batch.status === "rejected")) {
+    const error = new Error("search-failed");
+    error.partialResults = staticResults;
+    throw error;
+  }
 
   const drupalResults = drupalBatches
     .filter((batch) => batch.status === 'fulfilled')

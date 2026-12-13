@@ -35,7 +35,7 @@ function loadRecaptcha(hl) {
     });
 }
 
-const RecaptchaWidget = forwardRef(function RecaptchaWidget({ hl = "ar", onChange }, ref) {
+const RecaptchaWidget = forwardRef(function RecaptchaWidget({ hl = "ar", onChange, describedBy, invalid = false }, ref) {
     const containerRef = useRef(null);
     const widgetIdRef = useRef(null);
     const onChangeRef = useRef(onChange);
@@ -79,7 +79,16 @@ const RecaptchaWidget = forwardRef(function RecaptchaWidget({ hl = "ar", onChang
 
     if (!siteKey) return null;
 
-    return <div className="foi-recaptcha" ref={containerRef} />;
+    return (
+        <div
+            id="foi-recaptcha"
+            className="foi-recaptcha"
+            ref={containerRef}
+            tabIndex={-1}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy || undefined}
+        />
+    );
 });
 
 export default RecaptchaWidget;

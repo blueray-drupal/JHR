@@ -125,8 +125,12 @@ function LatestNews({ newsData }) {
                                 </div>
                                 <h3 className="news-card-title">{item.title}</h3>
                                 <p className="news-card-summary">{item.summary}</p>
-                                <Link to={item.link} className="news-card-link">
-                                    {t("اقرأ المزيد")}
+                                <Link
+                                    to={item.link}
+                                    className="news-card-link"
+                                    aria-label={`${t("اقرأ المزيد عن هذا الخبر")}: ${item.title}`}
+                                >
+                                    {t("اقرأ المزيد عن هذا الخبر")}
                                 </Link>
                             </div>
                         </article>

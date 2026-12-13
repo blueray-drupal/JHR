@@ -93,6 +93,10 @@ const topBarTools = [
         title: "تصغير الخط",
     },
     {
+        type: "large-cursor",
+        title: "تكبير مؤشر الماوس",
+    },
+    {
         type: "reset",
         icon: resetIcon,
         title: "إعادة الضبط",
@@ -211,6 +215,7 @@ const toolActionMap = {
     "zoom-in": "increaseFontSize",
     "zoom-out": "decreaseFontSize",
     reset: "resetPreferences",
+    "large-cursor": "toggleLargeCursor",
 };
 
 // ================= HEADER =================
@@ -227,6 +232,7 @@ function Header() {
         increaseFontSize,
         decreaseFontSize,
         toggleGrayscale,
+        togglePreference,
         resetPreferences,
     } = useSitePreferences();
 
@@ -291,6 +297,9 @@ function Header() {
             case "reset":
                 resetPreferences();
                 break;
+            case "large-cursor":
+                togglePreference("largeCursor");
+                break;
             default:
                 break;
         }
@@ -304,6 +313,8 @@ function Header() {
                 return preferences.theme === "dark";
             case "theme-light":
                 return preferences.theme === "light";
+            case "large-cursor":
+                return preferences.largeCursor;
             default:
                 return false;
         }
@@ -395,6 +406,10 @@ function Header() {
                                                     className={`fa-solid ${preferences.grayscale ? "fa-eye" : "fa-eye-slash"} tool-btn-fa`}
                                                     aria-hidden="true"
                                                 />
+                                            ) : tool.type === "large-cursor" ? (
+                                                <svg className="tool-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M5 3l9 18 2-7 7-2L5 3z" fill="currentColor" />
+                                                </svg>
                                             ) : (
                                                 <img
                                                     src={tool.icon}
@@ -436,9 +451,9 @@ function Header() {
                                 {t("مؤسسة الخط الحديدي الحجازي الأردني")}
                             </h2>
 
-                            <span>
-                                Jordan Hejaz Railway
-                            </span>
+                            {lang === "en" && (
+                                <span>Jordan Hejaz Railway</span>
+                            )}
                         </div>
 
                     </Link>

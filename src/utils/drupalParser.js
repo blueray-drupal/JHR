@@ -1,3 +1,5 @@
+import { cleanContentTitle, containsArabic, visibleForSite } from "./contentLanguage";
+
 /**
  * Helper لفك واستخراج النصوص والـ Rich Text Formatted Fields
  * سواء كانت Object { processed, value } أو String مباشرة
@@ -199,6 +201,22 @@ const extractParagraphs = (relationships = {}, included = [], domainUrl = '') =>
     return paragraphResults;
 };
 
+const contentProbe = (title, body, paragraphFields) => {
+    const paragraphText = Object.values(paragraphFields || {})
+        .flat()
+        .map((item) => {
+            if (!item || typeof item !== "object") return "";
+            return Object.values(item)
+                .filter((value) => typeof value === "string")
+                .join(" ");
+        })
+        .join(" ");
+    const sample = `${body || ""} ${paragraphText}`.trim();
+    if (containsArabic(title)) return title;
+    if (containsArabic(sample)) return sample;
+    return sample || title;
+};
+
 /**
  * 4. Helper استخراج باقي الحقول النصية العادية (field_*)
  */
@@ -252,19 +270,22 @@ const extractTaxonomyFields = (relationships = {}, included = []) => {
 /**
  * Main Parser: Multiple Nodes
  */
-export const parseDrupalMultipleNodes = (jsonResponse, domainUrl = '') => {
+export const parseDrupalMultipleNodes = (jsonResponse, domainUrl = '', options = {}) => {
     if (!jsonResponse || !jsonResponse.data || !Array.isArray(jsonResponse.data)) {
         return [];
     }
 
     const included = jsonResponse.included || [];
 
-    return jsonResponse.data.map((item) => {
+    return jsonResponse.data.flatMap((item) => {
         const attr = item.attributes || {};
+        const title = cleanContentTitle(attr.title || "");
         const rel = item.relationships || {};
 
         const mediaFields = extractMediaFields(rel, included, domainUrl);
         const paragraphFields = extractParagraphs(rel, included, domainUrl);
+        const bodySample = extractFormattedText(attr.body) || extractFormattedText(attr.field_body);
+        if (!options.keepAllLanguages && !visibleForSite(contentProbe(title, bodySample, paragraphFields))) return [];
 
         const rawSummary =
             extractFormattedText(attr.body?.summary) ||
@@ -279,7 +300,7 @@ export const parseDrupalMultipleNodes = (jsonResponse, domainUrl = '') => {
 
         return {
             id: item.id,
-            title: attr.title || '',
+            title,
             created: attr.created ? attr.created.split('T')[0] : '',
             changed: attr.changed ? attr.changed.split('T')[0] : '',
             summary: excerptText(rawSummary, 140),
@@ -310,11 +331,14 @@ export const parseDrupalSingleNode = (jsonResponse, domainUrl = '') => {
     if (!item) return null;
 
     const attr = item.attributes || {};
+    const title = cleanContentTitle(attr.title || "");
     const rel = item.relationships || {};
     const included = jsonResponse.included || [];
 
     const mediaFields = extractMediaFields(rel, included, domainUrl);
     const paragraphFields = extractParagraphs(rel, included, domainUrl);
+    const bodySample = extractFormattedText(attr.body) || extractFormattedText(attr.field_body);
+    if (!visibleForSite(contentProbe(title, bodySample, paragraphFields))) return null;
 
     const mainImage =
         mediaFields.field_media_image ||
@@ -323,7 +347,7 @@ export const parseDrupalSingleNode = (jsonResponse, domainUrl = '') => {
 
     return {
         id: item.id,
-        title: attr.title || '',
+        title,
         created: attr.created ? attr.created.split('T')[0] : '',
         changed: attr.changed ? attr.changed.split('T')[0] : '',
         body: extractFormattedText(attr.body),

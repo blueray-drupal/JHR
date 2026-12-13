@@ -26,6 +26,14 @@ const SpacingIcon = () => (
     </svg>
 );
 
+const LineHeightIcon = () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h11M4 12h11M4 18h11" />
+        <path d="M18 8v8" />
+        <path d="M16 10l2-2 2 2M16 14l2 2 2-2" />
+    </svg>
+);
+
 const FontTypeIcon = () => (
     <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 18V8M6 8h6M12 18V8" />
@@ -137,6 +145,13 @@ export default function AccessibilityWidget() {
                             active={preferences.letterSpacing}
                             onClick={() => togglePreference("letterSpacing")}
                             icon={<SpacingIcon />}
+                        />
+                        <OptionButton
+                            wide
+                            label={t("زيادة ارتفاع الخط")}
+                            active={preferences.lineHeight}
+                            onClick={() => togglePreference("lineHeight")}
+                            icon={<LineHeightIcon />}
                         />
                         <OptionButton
                             label={t("نوع الخط")}

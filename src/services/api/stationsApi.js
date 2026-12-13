@@ -1,4 +1,5 @@
 import { apiBaseUrl, drupalPublicUrl, fetchAllDrupal, toApiUrl } from './drupalUrl';
+import { cleanContentTitle, visibleForSite } from '../../utils/contentLanguage';
 
 /** Marker positions from theme/css/inner.css (#block-quicktabsalmhtat) */
 export const STATION_MARKER_POSITIONS = {
@@ -6,7 +7,7 @@ export const STATION_MARKER_POSITIONS = {
   2: { top: 383, left: 217 },
   3: { top: 351, left: 215 },
   4: { top: 413, left: 218 },
-  5: { top: 362, left: 213 },
+  5: { top: 362, left: 193 },
   6: { top: 287, left: 262 },
   7: { top: 232, left: 276 },
   8: { top: 271, left: 272 },
@@ -50,7 +51,7 @@ const mapStation = (node, included = []) => {
 
   return {
     id: node.id,
-    title: attrs.title || '',
+    title: cleanContentTitle(attrs.title || ''),
     body: attrs.body?.processed || attrs.body?.value || '',
     branch: Number.isFinite(branch) ? branch : null,
     images,
@@ -71,6 +72,7 @@ export async function fetchStations() {
   return (payload.data || [])
     .map((node) => mapStation(node, included))
     .filter((station) => station.branch >= 1 && station.branch <= 10)
+    .filter((station) => visibleForSite(station.title))
     .sort((a, b) => a.branch - b.branch);
 }
 
@@ -93,7 +95,8 @@ export async function fetchStationById(uuid) {
   const payload = await response.json();
   if (!payload?.data) return null;
 
-  return mapStation(payload.data, payload.included || []);
+  const station = mapStation(payload.data, payload.included || []);
+  return visibleForSite(station.title) ? station : null;
 }
 
 export { apiBaseUrl };

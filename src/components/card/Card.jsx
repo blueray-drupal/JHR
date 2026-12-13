@@ -42,7 +42,7 @@ const Card = ({
                 {description && <p className="card-description">{description}</p>}
 
                 {link && (
-                    <Link to={link} className="card-link">
+                    <Link to={link} className="card-link" aria-label={title ? `${t(linkText)}: ${title}` : t(linkText)}>
                         {t(linkText)} <span className="arrow"><img src={learnMoreIcon} alt="" /></span>
                     </Link>
                 )}

@@ -203,15 +203,30 @@
 
 .contact-webform .dwf-label,
 .contact-webform .dwf-legend {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+    display: block;
+    margin-bottom: 6px;
+    color: #364153;
+    font-family: Cairo, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.contact-webform .dwf-required {
+    color: #b42318;
+}
+
+.contact-webform .dwf-required-note,
+.contact-webform .dwf-example {
+    color: #364153;
+    font-family: Cairo, sans-serif;
+}
+
+[data-theme="dark"] .contact-webform .dwf-label,
+[data-theme="dark"] .contact-webform .dwf-legend,
+[data-theme="dark"] .contact-webform .dwf-required-note,
+[data-theme="dark"] .contact-webform .dwf-example {
+    color: var(--text-color);
 }
 
 .contact-webform .dwf-input,

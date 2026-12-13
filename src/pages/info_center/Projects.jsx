@@ -15,7 +15,7 @@ const stripHtml = (htmlString) => {
 };
 
 function Projects() {
-    const { t } = useLanguage();
+    const { t, lang } = useLanguage();
     const [searchInput, setSearchInput] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("all");
@@ -192,27 +192,34 @@ function Projects() {
                         </span>
                         <div className="pagination-controls">
                             <button
+                                type="button"
                                 className="page-nav-btn"
                                 onClick={() => handlePageChange(currentPage - 1)}
                                 disabled={currentPage === 1}
+                                aria-label={t("الصفحة السابقة")}
                             >
-                                &lsaquo;
+                                <span aria-hidden="true">&lsaquo;</span>
                             </button>
                             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                                 <button
                                     key={page}
+                                    type="button"
                                     className={`page-num-btn ${page === currentPage ? "active" : ""}`}
                                     onClick={() => handlePageChange(page)}
+                                    aria-label={lang === "en" ? `Page ${page}` : `صفحة ${page}`}
+                                    aria-current={page === currentPage ? "page" : undefined}
                                 >
                                     {page}
                                 </button>
                             ))}
                             <button
+                                type="button"
                                 className="page-nav-btn"
                                 onClick={() => handlePageChange(currentPage + 1)}
                                 disabled={currentPage === totalPages}
+                                aria-label={t("الصفحة التالية")}
                             >
-                                &rsaquo;
+                                <span aria-hidden="true">&rsaquo;</span>
                             </button>
                         </div>
                     </div>

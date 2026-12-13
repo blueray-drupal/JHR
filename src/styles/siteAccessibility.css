@@ -262,7 +262,7 @@
 [data-theme="dark"] .services-title,
 [data-theme="dark"] .about-home-title,
 [data-theme="dark"] .explore-title {
-  color: #0C6F8C !important;
+  color: var(--link-color) !important;
   border-bottom-color: var(--secondary-color) !important;
 }
 
@@ -273,7 +273,7 @@
 }
 
 [data-theme="dark"] .breadcrumb .breadcrumb-current {
-  color: #0C6F8C !important;
+  color: var(--link-color) !important;
 }
 
 /* ─── Inner page cards & CMS content (site-wide catch-all) ─────────────── */
@@ -303,7 +303,7 @@
 
 [data-theme="dark"] .main-content .platform-title,
 [data-theme="dark"] .main-content .apps-title {
-  color: #0C6F8C !important;
+  color: var(--link-color) !important;
 }
 
 [data-theme="dark"] .main-content .app-name {
@@ -599,4 +599,36 @@ html[data-font-scale="1"],
 html[data-font-scale="2"],
 html[data-font-scale="3"] {
   scroll-behavior: smooth;
+}
+
+/*
+  Large pointer.
+  Reference size: 32×32 px, the Windows default cursor canvas.
+  Enlarged size: 128×128 px, which is 400% of that reference.
+  128 px is also the largest cursor image Chrome will display; a bigger
+  image is dropped and the keyword after the url() is used instead.
+  Hotspots sit on the arrow tip, the fingertip, the text-caret center,
+  and the center of the unavailable symbol.
+*/
+@media (pointer: fine) {
+  html[data-large-cursor="true"],
+  html[data-large-cursor="true"] body,
+  html[data-large-cursor="true"] body * {
+    cursor: url("../../assets/cursor-arrow.png") 8 8, auto !important;
+  }
+
+  html[data-large-cursor="true"] body :is(
+    input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="image"]),
+    textarea,
+    [contenteditable="true"]
+  ) {
+    cursor: url("../../assets/cursor-text.png") 64 64, text !important;
+  }
+
+  html[data-large-cursor="true"] body :is(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+    cursor: url("../../assets/cursor-not-allowed.png") 64 64, not-allowed !important;
+  }
 }

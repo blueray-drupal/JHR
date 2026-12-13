@@ -4,6 +4,12 @@ import { parseDrupalMultipleNodes } from "../../utils/drupalParser";
 import "./Faq.css";
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 
+function answerMarkup(answer) {
+    if (answer == null) return "";
+    if (typeof answer === "string") return answer;
+    return answer.processed || answer.value || "";
+}
+
 function Faq() {
     const baseUrl = drupalBaseUrl;
     const [questions, setQuestions] = useState([]);
@@ -47,11 +53,21 @@ function Faq() {
                 {questions.map((question) => (
                     <section key={question.id} className="faq-item">
                         <h2 className="faq-question">{question.title}</h2>
-                        <ul className="faq-answers">
-                            {(question.field_multiple_body || []).map((answer, index) => (
-                                <li key={index} className="faq-answer">{answer}</li>
-                            ))}
-                        </ul>
+                        <div className="faq-answers">
+                            {(question.field_multiple_body || []).map((answer, index) => {
+                                const markup = answerMarkup(answer);
+                                const hasMarkup = /<[a-z][\s\S]*>/i.test(markup);
+                                return hasMarkup ? (
+                                    <div
+                                        key={index}
+                                        className="faq-answer"
+                                        dangerouslySetInnerHTML={{ __html: markup }}
+                                    />
+                                ) : (
+                                    <p key={index} className="faq-answer">{markup}</p>
+                                );
+                            })}
+                        </div>
                     </section>
                 ))}
             </div>

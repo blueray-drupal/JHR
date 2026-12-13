@@ -45,7 +45,7 @@ export default function Pagination({
                     disabled={currentPage === 1}
                     aria-label={t("الصفحة السابقة")}
                 >
-                    &lsaquo;
+                    <span aria-hidden="true">&lsaquo;</span>
                 </button>
 
                 {pages[0] > 1 && (
@@ -54,6 +54,8 @@ export default function Pagination({
                             type="button"
                             className="page-num-btn"
                             onClick={() => onPageChange(1)}
+                            aria-label={lang === "en" ? "Page 1" : "صفحة 1"}
+                            aria-current={currentPage === 1 ? "page" : undefined}
                         >
                             1
                         </button>
@@ -67,6 +69,8 @@ export default function Pagination({
                         type="button"
                         className={`page-num-btn ${page === currentPage ? "active" : ""}`}
                         onClick={() => onPageChange(page)}
+                        aria-label={lang === "en" ? `Page ${page}` : `صفحة ${page}`}
+                        aria-current={page === currentPage ? "page" : undefined}
                     >
                         {page}
                     </button>
@@ -81,6 +85,8 @@ export default function Pagination({
                             type="button"
                             className="page-num-btn"
                             onClick={() => onPageChange(totalPages)}
+                            aria-label={lang === "en" ? `Page ${totalPages}` : `صفحة ${totalPages}`}
+                            aria-current={currentPage === totalPages ? "page" : undefined}
                         >
                             {totalPages}
                         </button>
@@ -94,7 +100,7 @@ export default function Pagination({
                     disabled={currentPage === totalPages}
                     aria-label={t("الصفحة التالية")}
                 >
-                    &rsaquo;
+                    <span aria-hidden="true">&rsaquo;</span>
                 </button>
             </div>
         </div>

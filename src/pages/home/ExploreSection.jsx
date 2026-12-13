@@ -93,12 +93,14 @@ const BackToTop = () => {
 
 const ExploreLink = ({ item }) => {
     const { t } = useLanguage();
+    const title = t(item.title);
+    if (!title) return null;
     const content = (
         <>
             <span className="explore-link-icon">
                 <img src={dataImageIcon} alt="" />
             </span>
-            <span className="explore-link-title">{t(item.title)}</span>
+            <span className="explore-link-title">{title}</span>
         </>
     );
 
@@ -173,7 +175,13 @@ const ExploreSection = () => {
         fetchData();
     }, []);
 
-    const isSliderEnabled = linksList.length > 4;
+    const visibleLinks = linksList.filter((item) => t(item.title));
+    const bannerText = t(bannerData.text);
+    const isSliderEnabled = visibleLinks.length > 4;
+
+    if (!bannerText && visibleLinks.length === 0) {
+        return <BackToTop />;
+    }
 
     return (
         <section className="explore-section">
@@ -188,11 +196,11 @@ const ExploreSection = () => {
                             className="explore-banner-image"
                         />
 
-                        <div className="explore-banner-content">
-                            <p className="explore-banner-text">
-                                {bannerData.text}
-                            </p>
-                        </div>
+                        {bannerText ? (
+                            <div className="explore-banner-content">
+                                <p className="explore-banner-text">{bannerText}</p>
+                            </div>
+                        ) : null}
                     </div>
                 </div>
 
@@ -236,7 +244,7 @@ const ExploreSection = () => {
                             }
                             className="explore-swiper"
                         >
-                            {linksList.map((item) => (
+                            {visibleLinks.map((item) => (
                                 <SwiperSlide key={item.id}>
                                     <ExploreLink item={item} />
                                 </SwiperSlide>

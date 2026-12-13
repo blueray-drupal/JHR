@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import PageLayout from '../../layout/page_layout/PageLayout';
-import { excerptText, parseDrupalSingleNode } from '../../utils/drupalParser';
+import { parseDrupalSingleNode } from '../../utils/drupalParser';
 import './NewsDetails.css';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 
@@ -57,17 +57,6 @@ function NewsDetails() {
     }, [baseUrl, id, stateMatches])
 
     const body = news?.field_body?.processed || news?.field_body?.value || '';
-    const detailDescription = news
-        ? excerptText(
-            news.field_body?.summary ||
-            news.summary ||
-            news.field_body?.processed ||
-            news.field_body?.value ||
-            news.body ||
-            "",
-            180
-        )
-        : "";
 
     const breadcrumb = [
         { title: "الرئيسية", link: "/" },
@@ -79,8 +68,6 @@ function NewsDetails() {
     return (
         <PageLayout
             pageTitle={news?.title || "المركز الإعلامي"}
-            pageMetaTitle={news?.title || "الأخبار"}
-            pageMetaDescription={detailDescription}
             breadcrumb={breadcrumb}
             isLoading={loading}
             loadingType="detail"

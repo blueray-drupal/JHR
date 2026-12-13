@@ -1,5 +1,6 @@
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { drupalBaseUrl } from './drupalUrl';
+import { visibleForSite } from '../../utils/contentLanguage';
 
 const baseUrl = drupalBaseUrl;
 
@@ -63,7 +64,7 @@ export async function fetchFooterData() {
     }
 
     const data = await response.json();
-    const nodes = parseDrupalMultipleNodes(data, baseUrl);
+    const nodes = parseDrupalMultipleNodes(data, baseUrl, { keepAllLanguages: true });
     const footer = nodes[0];
 
     if (!footer) {
@@ -81,7 +82,7 @@ export async function fetchFooterData() {
             body,
             text: title && body && !body.startsWith(title) ? `${title}: ${body}` : text,
         };
-    });
+    }).filter((item) => visibleForSite(item.text));
 
     const importantLinks = (footer.field_multiple_body || [])
         .filter(Boolean)
@@ -89,7 +90,8 @@ export async function fetchFooterData() {
             id: `footer-link-${index}`,
             title: stripHtml(text),
             link: '',
-        }));
+        }))
+        .filter((item) => item.title && visibleForSite(item.title));
 
     const partners = (footer.paragraphs?.field_partner || []).map((item) => ({
         id: item.id,
@@ -109,7 +111,8 @@ export async function fetchFooterData() {
                 'وسيلة تواصل',
             link: getLinkUri(item.field_link || item.link),
         }))
-        .filter((item) => item.image);
+        .filter((item) => item.image)
+        .filter((item) => !/mawdoo3\.com/i.test(`${item.link || ""} ${item.title || ""} ${item.image || ""}`));
 
     const bottomLinks = (footer.paragraphs?.field_bottom_links || [])
         .map((item) => ({
@@ -117,7 +120,7 @@ export async function fetchFooterData() {
             title: stripHtml(item.field_title) || item.title || '',
             link: getLinkUri(item.field_link || item.link),
         }))
-        .filter((item) => item.title);
+        .filter((item) => item.title && visibleForSite(item.title));
 
     return {
         contactItems,

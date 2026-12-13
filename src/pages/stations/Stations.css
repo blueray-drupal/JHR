@@ -17,6 +17,12 @@
   float: left;
 }
 
+.stations-map-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
 .stations-markers {
   list-style: none;
   margin: 0;
@@ -31,6 +37,17 @@
   width: 26px;
   height: 43px;
   z-index: 2;
+}
+
+.stations-marker.is-active {
+  z-index: 3;
+}
+
+.stations-picker {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .stations-marker-btn {
@@ -200,16 +217,74 @@
 
 @media (max-width: 992px) {
   .stations-page {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
     height: auto;
     overflow: visible;
-    background-size: contain;
-    padding-bottom: 24px;
+    background-size: 0 0;
+    gap: 16px;
+    padding-bottom: 8px;
   }
 
   .stations-map {
     float: none;
     width: 100%;
-    height: 640px;
+    height: calc(100cqi * 6121 / 5422);
+    overflow: hidden;
+    background-image: inherit;
+    background-size: 0 0;
+  }
+
+  .stations-map-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1004px;
+    height: calc(1004px * 6121 / 5422);
+    transform: scale(calc(100cqi / 1004px));
+    transform-origin: top left;
+    background-image: inherit;
+    background-repeat: no-repeat;
+    background-position: top left;
+    background-size: 100% 100%;
+  }
+
+  .stations-markers {
+    position: absolute;
+    top: calc((1004px * 6121 / 5422 - 1018px) / 2);
+    left: 0;
+    width: 100%;
+    height: 1018px;
+  }
+
+  .stations-marker.is-active .stations-marker-btn span,
+  .stations-marker:hover .stations-marker-btn span {
+    font-size: calc(12px * 1004 / 100cqi);
+  }
+
+  .stations-picker {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .stations-picker button {
+    flex: 0 0 auto;
+    border: 1px solid #0c6f8c;
+    background: #fff;
+    color: #0c6f8c;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .stations-picker button.is-active {
+    background: #0c6f8c;
+    color: #fff;
   }
 
   .stations-detail-panel {
@@ -220,7 +295,7 @@
     max-height: none;
     transform: none;
     overflow: visible;
-    margin-top: 16px;
+    margin-top: 0;
   }
 
   .station-details-gallery {
@@ -229,10 +304,6 @@
 }
 
 @media (max-width: 640px) {
-  .stations-map {
-    height: 480px;
-  }
-
   .stations-detail-gallery,
   .station-details-gallery {
     grid-template-columns: 1fr;
@@ -242,4 +313,15 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+html[data-theme="dark"] .stations-picker button {
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-color: var(--link-color);
+}
+
+html[data-theme="dark"] .stations-picker button.is-active {
+  background: var(--link-color);
+  color: #fff;
 }

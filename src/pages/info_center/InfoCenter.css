@@ -767,6 +767,45 @@
     font-size: 10px;
 }
 
+[data-theme="dark"] .info-center-header .section-title,
+[data-theme="dark"] .projects-page .item-action-link,
+[data-theme="dark"] .item-action-link,
+[data-theme="dark"] .nav-arrow-btn {
+    color: var(--link-color) !important;
+}
+
+[data-theme="dark"] .info-item-title,
+[data-theme="dark"] .info-item-date,
+[data-theme="dark"] .info-item-description,
+[data-theme="dark"] .filter-instruction,
+[data-theme="dark"] .search-label,
+[data-theme="dark"] .file-title,
+[data-theme="dark"] .file-subtitle,
+[data-theme="dark"] .reports-table th,
+[data-theme="dark"] .reports-table td,
+[data-theme="dark"] .no-results,
+[data-theme="dark"] .agreement-title,
+[data-theme="dark"] .agreement-country {
+    color: var(--text-color) !important;
+}
+
+[data-theme="dark"] .reports-table tbody .col-size,
+[data-theme="dark"] .main-content .col-size {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .projects-page .info-item-card,
+[data-theme="dark"] .projects-page .info-item-content,
+[data-theme="dark"] .reports-table tbody tr:nth-child(even),
+[data-theme="dark"] .reports-table tbody tr:nth-child(odd) {
+    background-color: var(--content-bg);
+}
+
+[data-theme="dark"] .projects-page .info-item-media,
+[data-theme="dark"] .info-item-media {
+    background: var(--card-bg);
+}
+
 .nav-arrow-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;

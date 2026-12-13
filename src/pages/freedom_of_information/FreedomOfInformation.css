@@ -122,20 +122,20 @@
 }
 
 .foi-webform .dwf-required {
-    font-size: 0;
-    line-height: 0;
-}
-
-.foi-webform .dwf-required::before {
-    content: "حقل إجباري";
-    font-size: 12px;
-    font-weight: 600;
     color: var(--foi-red);
-    line-height: 1.4;
+    font-size: inherit;
+    line-height: inherit;
 }
 
-.foi-webform .dwf-description {
-    display: none;
+.foi-webform .dwf-required::before,
+.foi-webform .dwf-checkbox-label--single .dwf-required::before {
+    content: none;
+}
+
+.foi-webform .dwf-example,
+.foi-webform .dwf-required-note {
+    color: var(--foi-text, #1f2933);
+    font-size: 14px;
 }
 
 /* ─── Inputs ─────────────────────────────────────────────────────────────── */
@@ -304,8 +304,8 @@
     cursor: pointer;
 }
 
-.foi-webform .dwf-checkbox-label--single .dwf-required::before {
-    margin-inline-start: 6px;
+.foi-webform .dwf-checkbox-label--single .dwf-required {
+    color: var(--foi-red);
 }
 
 /* ─── Errors / actions ───────────────────────────────────────────────────── */
@@ -410,6 +410,11 @@
 
 [data-theme="dark"] .foi-webform .dwf-file-label {
     background: var(--card-bg);
+}
+
+[data-theme="dark"] .foi-form .foi-notice-list li,
+[data-theme="dark"] .main-content .foi-notice-list li {
+    color: #3d3424;
 }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */

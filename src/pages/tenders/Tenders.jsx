@@ -63,6 +63,7 @@ function Tenders() {
                                     to={`/tenders/${tender.id}`}
                                     state={{ tenderData: tender }}
                                     className="tender-card-link"
+                                    aria-label={`${t("اقرأ المزيد")}: ${tender.title}`}
                                 >
                                     {t("اقرأ المزيد")}
                                     <svg

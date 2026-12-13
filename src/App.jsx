@@ -46,7 +46,9 @@ import Stations from './pages/stations/Stations';
 import StationDetails from './pages/stations/StationDetails';
 import CodeOfConduct from './pages/code_of_conduct/CodeOfConduct';
 import { SitePreferencesProvider } from './context/SitePreferencesContext';
+import { useLanguage } from './context/LanguageContext';
 import AccessibilityWidget from './components/accessibilityWidget/AccessibilityWidget';
+import RouteMeta from './components/Meta/RouteMeta';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -59,12 +61,16 @@ function ScrollToTop() {
 }
 
 function App() {
+  const { lang } = useLanguage();
+
   return (
     <SitePreferencesProvider>
       <div className="app-wrapper">
         <ScrollToTop />
+        <RouteMeta />
         <Header />
 
+        <div key={lang}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<AboutOverview />} />
@@ -112,6 +118,7 @@ function App() {
 
         <PageRating />
         <Footer />
+        </div>
         <AccessibilityWidget />
       </div>
     </SitePreferencesProvider>

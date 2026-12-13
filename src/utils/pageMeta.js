@@ -1,6 +1,3 @@
-import { useLayoutEffect } from "react";
-import { useLanguage } from "../context/LanguageContext";
-
 export const SITE_NAME = "مؤسسة الخط الحديدي الحجازي الأردني";
 
 export const HOME_DESCRIPTION =
@@ -160,45 +157,68 @@ export function resolveRouteMeta(pathname) {
     };
 }
 
-function upsertDescription(content) {
-    let meta = document.querySelector('meta[name="description"]');
-    if (!meta) {
-        meta = document.createElement("meta");
-        meta.setAttribute("name", "description");
-        document.head.appendChild(meta);
-    }
-    meta.setAttribute("content", content);
-}
+export const SITE_ORIGIN = (
+    import.meta.env.VITE_SITE_URL || "http://jhr.com.dedi8785.your-server.de"
+).replace(/\/$/, "");
 
-export function applyPageMeta({ title, description }) {
+export function formatPageTitle(title) {
     const pageTitle = String(title || "").replace(/\s+/g, " ").trim();
-    document.title = !pageTitle || pageTitle === SITE_NAME
-        ? SITE_NAME
-        : `${pageTitle} - ${SITE_NAME}`;
-
-    const text = String(description || "")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 300);
-
-    upsertDescription(text || HOME_DESCRIPTION);
+    if (!pageTitle || pageTitle === SITE_NAME) return SITE_NAME;
+    if (pageTitle.includes(SITE_NAME)) return pageTitle;
+    return `${pageTitle} | ${SITE_NAME}`;
 }
 
-export function usePageMeta({ title, description }) {
-    const { t, lang } = useLanguage();
+export function clipDescription(value) {
+    const text = String(value || "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/&quot;/gi, "\"")
+        .replace(/&#0*39;|&apos;/gi, "'")
+        .replace(/\s+/g, " ")
+        .trim();
+    if (!text) return "";
+    return text.length > 155 ? `${text.slice(0, 152).trim()}…` : text;
+}
 
-    useLayoutEffect(() => {
-        const siteName = t(SITE_NAME);
-        const pageTitle = String(t(title) || "").replace(/\s+/g, " ").trim();
-        document.title = !pageTitle || pageTitle === siteName
-            ? siteName
-            : `${pageTitle} - ${siteName}`;
+function upsertMeta(selector, create, content) {
+    let el = document.head.querySelector(selector);
+    if (!content) {
+        if (el) el.remove();
+        return;
+    }
+    if (!el) {
+        el = create();
+        document.head.appendChild(el);
+    }
+    el.setAttribute(el.tagName === "LINK" ? "href" : "content", content);
+}
 
-        const text = String(t(description) || "")
-            .replace(/\s+/g, " ")
-            .trim()
-            .slice(0, 300);
+const metaName = (name) => () => Object.assign(document.createElement("meta"), { name });
+const metaProp = (property) => () => {
+    const el = document.createElement("meta");
+    el.setAttribute("property", property);
+    return el;
+};
+const linkRel = (rel) => () => Object.assign(document.createElement("link"), { rel });
 
-        upsertDescription(text || t(HOME_DESCRIPTION));
-    }, [title, description, lang, t]);
+export function applyHead({ title, description, path, type = "website" }) {
+    const pageTitle = formatPageTitle(title);
+    const text = clipDescription(description) || HOME_DESCRIPTION;
+    const url = `${SITE_ORIGIN}${path === "/" ? "/" : path}`;
+
+    document.title = pageTitle;
+    document.querySelectorAll('link[rel="alternate"]').forEach((el) => el.remove());
+
+    upsertMeta('meta[name="description"]', metaName("description"), text);
+    upsertMeta('meta[property="og:title"]', metaProp("og:title"), pageTitle);
+    upsertMeta('meta[property="og:description"]', metaProp("og:description"), text);
+    upsertMeta('meta[property="og:type"]', metaProp("og:type"), type);
+    upsertMeta('meta[property="og:url"]', metaProp("og:url"), url);
+    upsertMeta('meta[property="og:site_name"]', metaProp("og:site_name"), SITE_NAME);
+    upsertMeta('meta[property="og:locale"]', metaProp("og:locale"), "ar_JO");
+    upsertMeta('meta[name="twitter:card"]', metaName("twitter:card"), "summary_large_image");
+    upsertMeta('meta[name="twitter:title"]', metaName("twitter:title"), pageTitle);
+    upsertMeta('meta[name="twitter:description"]', metaName("twitter:description"), text);
+    upsertMeta('link[rel="canonical"]', linkRel("canonical"), url);
 }

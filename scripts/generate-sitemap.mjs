@@ -58,7 +58,6 @@ const STATIC_PATHS = [
     "/sitemap",
     "/faq",
     "/useful-links",
-    "/search",
 ];
 
 function isPublicPath(value) {
@@ -126,7 +125,7 @@ async function collectDynamicPaths() {
     const jobs = [
         {
             label: "basic pages",
-            path: "/jsonapi/node/basic_page?page[limit]=50",
+            path: "/jsonapi/node/basic_page?page[limit]=50&filter[status]=1",
             map: (node) => node.attributes?.field_link || "",
         },
         {
@@ -176,7 +175,8 @@ async function collectDynamicPaths() {
 }
 
 const dynamicPaths = await collectDynamicPaths();
-const uniquePaths = [...new Set([...STATIC_PATHS, ...dynamicPaths].filter(isPublicPath))];
+const uniquePaths = [...new Set([...STATIC_PATHS, ...dynamicPaths].filter(isPublicPath))]
+    .filter((pagePath) => pagePath !== "/search");
 
 const body = uniquePaths
     .map((pagePath) => `  <url><loc>${escapeXml(`${siteUrl}${pagePath === "/" ? "/" : pagePath}`)}</loc></url>`)
@@ -191,3 +191,11 @@ ${body}
 const outputPath = path.join(root, "public", "sitemap.xml");
 fs.writeFileSync(outputPath, xml, "utf8");
 console.log(`sitemap: wrote ${uniquePaths.length} urls for ${siteUrl}`);
+
+const robots = `User-agent: *
+Allow: /
+
+Sitemap: ${siteUrl}/sitemap.xml
+`;
+fs.writeFileSync(path.join(root, "public", "robots.txt"), robots, "utf8");
+console.log(`robots: wrote Sitemap ${siteUrl}/sitemap.xml`);

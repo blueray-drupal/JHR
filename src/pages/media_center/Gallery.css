@@ -110,6 +110,59 @@
     border: 1px solid var(--border-color);
     background-color: var(--card-bg);
     box-shadow: 0 2px 4px var(--shadow-color);
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    width: 100%;
+}
+
+.gallery-image-card:focus-visible {
+    outline: 2px solid #c9933b;
+    outline-offset: 3px;
+}
+
+.gallery-lightbox {
+    width: min(960px, 92vw);
+    max-height: 92vh;
+    padding: 16px;
+    border: none;
+    border-radius: 8px;
+    background: #111111;
+    color: #ffffff;
+}
+
+.gallery-lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+}
+
+.gallery-lightbox img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 78vh;
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+.gallery-lightbox-close {
+    display: block;
+    margin: 0 0 12px auto;
+    border: 0;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #111111;
+    font-family: Cairo, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.gallery-lightbox-close:focus-visible {
+    outline: 2px solid #c9933b;
+    outline-offset: 3px;
 }
 
 .gallery-image-card img {

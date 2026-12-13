@@ -70,6 +70,10 @@
     font-weight: 600;
 }
 
+.site-search-error {
+    color: #b42318;
+}
+
 .site-search-results {
     list-style: none;
     margin: 0;

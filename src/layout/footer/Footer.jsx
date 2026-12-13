@@ -113,14 +113,18 @@ function nameFromImageFile(imageUrl) {
 
 function socialLabel(item) {
     const href = resolveSocialLink(item);
-    if (href === SOCIAL_URLS.facebook) return "فيسبوك";
-    if (href === SOCIAL_URLS.instagram) return "إنستغرام";
-    if (href === SOCIAL_URLS.youtube) return "يوتيوب";
+    const haystack = `${href} ${item?.link || ""} ${item?.title || ""} ${item?.image || ""}`;
+    if (/facebook\.com/i.test(haystack)) return "فيسبوك";
+    if (/instagram\.com/i.test(haystack)) return "إنستغرام";
+    if (/youtube\.com|youtu\.be/i.test(haystack)) return "يوتيوب";
+    if (/twitter\.com|(?:^|\W)x\.com/i.test(haystack)) return "إكس";
+    if (/linkedin\.com/i.test(haystack)) return "لينكدإن";
+    if (/mawdoo3\.com/i.test(haystack)) return "موضوع";
 
     const fromFile = nameFromImageFile(item?.image);
     if (fromFile && !looksLikeFileName(fromFile)) return fromFile;
     if (item?.title && !looksLikeFileName(item.title)) return item.title;
-    return "وسيلة تواصل اجتماعي";
+    return "حساب التواصل";
 }
 
 function partnerLabel(item) {
@@ -291,6 +295,14 @@ function Footer() {
                                 </a>
                             );
                         })}
+                        <a href="/rss.xml" className="footer-social-link footer-rss-link">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="6.5" cy="17.5" r="2.6" fill="currentColor" />
+                                <path d="M4 4.8a15.2 15.2 0 0 1 15.2 15.2" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                                <path d="M4 11a9 9 0 0 1 9 9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                            </svg>
+                            <span className="footer-rss-label">{t("اشترك في أخبار المؤسسة عبر RSS")}</span>
+                        </a>
                     </nav>
                 </div>
             </div>
@@ -299,23 +311,30 @@ function Footer() {
                 <div className="footer-container footer-main-container">
 
                     <div className="footer-contact">
-                        {contactItems.map((item, index) => (
+                        {contactItems.map((item, index) => {
+                            const line = t(item.text);
+                            if (!line) return null;
+                            return (
                             <p
                                 key={item.id}
                                 className={index === contactItems.length - 1 ? "footer-working-hours" : undefined}
                             >
-                                <FooterContactLine text={item.text} />
+                                <FooterContactLine text={line} />
                             </p>
-                        ))}
+                            );
+                        })}
 
                         <Link to="/contact-us" className="footer-more-link">
-                            {t("اقرأ المزيد")}
+                            {t("اتصل بنا")}
                             <span>{lang === "en" ? "→" : "←"}</span>
                         </Link>
                     </div>
 
                     <nav className="footer-important-links">
-                        {importantLinks.map((item) => (
+                        {importantLinks.map((item) => {
+                            const label = t(item.title);
+                            if (!label) return null;
+                            return (
                             item.link ? (
                                 <Link
                                     key={item.id}
@@ -323,15 +342,16 @@ function Footer() {
                                     className="footer-important-link"
                                 >
                                     <span className="footer-important-icon"></span>
-                                    <span>{item.title}</span>
+                                    <span>{label}</span>
                                 </Link>
                             ) : (
                                 <div key={item.id} className="footer-important-link">
                                     <span className="footer-important-icon"></span>
-                                    <span>{item.title}</span>
+                                    <span>{label}</span>
                                 </div>
                             )
-                        ))}
+                            );
+                        })}
                     </nav>
 
                     {partners.length > 0 && (
@@ -399,19 +419,36 @@ function Footer() {
                 </div>
             </div>
 
+            <nav className="footer-file-apps" aria-label={t("برامج فتح الملفات")}>
+                <div className="footer-container footer-file-apps-inner">
+                    <p className="footer-file-apps-title">{t("برامج فتح الملفات")}</p>
+                    <a
+                        className="footer-file-apps-link"
+                        href="https://get.adobe.com/reader/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {t("تحميل قارئ PDF")}
+                    </a>
+                </div>
+            </nav>
+
             <div className="footer-bottom">
                 <div className="footer-container footer-bottom-container">
                     <div className="footer-copyright">
                         <p className="footer-policy-links">
                             {bottomLinks.length > 0 ? (
-                                bottomLinks.map((item, index) => (
-                                    <React.Fragment key={item.id}>
-                                        {index > 0 && " - "}
-                                        <FooterPolicyLink title={t(item.title)} link={item.link} />
-                                    </React.Fragment>
-                                ))
+                                bottomLinks
+                                    .map((item) => ({ ...item, label: t(item.title) }))
+                                    .filter((item) => item.label)
+                                    .map((item, index) => (
+                                        <React.Fragment key={item.id}>
+                                            {index > 0 && " - "}
+                                            <FooterPolicyLink title={item.label} link={item.link} />
+                                        </React.Fragment>
+                                    ))
                             ) : (
-                                copyrightMenu.policyLinksFallback
+                                t(copyrightMenu.policyLinksFallback)
                             )}
                         </p>
                         <p>{t(copyrightMenu.year)} - {t(copyrightMenu.organization)}</p>

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { EN } from "../i18n/dictionary";
+import { containsArabic } from "../utils/contentLanguage";
 
 const STORAGE_KEY = "jhr-language";
 const LanguageContext = createContext(null);
@@ -27,13 +28,24 @@ export function LanguageProvider({ children }) {
     }, [lang]);
 
     const toggleLanguage = useCallback(() => {
-        setLang((current) => (current === "en" ? "ar" : "en"));
+        setLang((current) => {
+            const next = current === "en" ? "ar" : "en";
+            try {
+                localStorage.setItem(STORAGE_KEY, next);
+            } catch {
+                /* ignore storage errors */
+            }
+            return next;
+        });
     }, []);
 
     const t = useCallback((value) => {
-        if (lang !== "en" || value == null) return value;
+        if (value == null) return value;
         const text = String(value);
-        return Object.prototype.hasOwnProperty.call(EN, text) ? EN[text] : value;
+        if (lang !== "en") return text;
+        if (Object.prototype.hasOwnProperty.call(EN, text)) return EN[text];
+        if (containsArabic(text)) return "";
+        return text;
     }, [lang]);
 
     const value = useMemo(

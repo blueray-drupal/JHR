@@ -29,8 +29,12 @@ function Services() {
         fetchData();
     }, []);
 
-    const servicesItems = section?.files ?? [];
-    const sectionTitle = section?.title ?? t('خدماتنا');
+    const servicesItems = (section?.files ?? []).filter((service) => t(service.title) || t(stripHtml(service.body)));
+    const sectionTitle = t(section?.title) || t('خدماتنا');
+
+    if (!loading && servicesItems.length === 0) {
+        return null;
+    }
 
     if (loading) {
         return (
@@ -54,8 +58,10 @@ function Services() {
                                     <img src={service.image} alt={service.title} />
                                 )}
                             </div>
-                            <h3 className="service-card-title">{service.title}</h3>
-                            <p className="service-card-body">{stripHtml(service.body)}</p>
+                            <h3 className="service-card-title">{t(service.title)}</h3>
+                            {t(stripHtml(service.body)) ? (
+                                <p className="service-card-body">{t(stripHtml(service.body))}</p>
+                            ) : null}
                         </div>
                     ))}
                 </div>

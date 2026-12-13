@@ -69,6 +69,7 @@ function Job() {
                             to={`/jobs/${job.id}`}
                             state={{ jobData: job }}
                             className="link-job"
+                            aria-label={`${t("اقرأ المزيد")}: ${job.title}`}
                         >
                             {t("اقرأ المزيد")}
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0C6F8C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

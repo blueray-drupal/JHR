@@ -11,6 +11,7 @@
  */
 
 import { drupalApi } from './axios.config';
+import { prepareWebformSubmission } from '../../utils/formInput';
 
 // ─── CSRF Token ───────────────────────────────────────────────────────────────
 // Drupal requires an X-CSRF-Token on all state-changing requests.
@@ -144,13 +145,24 @@ export const fetchWebformElements = async (webformId) => {
  * @param {object} data      - Key/value pairs matching Drupal webform element keys
  * @returns {Promise<object>}
  */
+const rejectInvalidSubmission = (data) => {
+  const prepared = prepareWebformSubmission(data);
+  if (Object.keys(prepared.fieldErrors).length > 0) {
+    const error = new Error('تعذر الإرسال. تحقق من الحقول.');
+    error.fieldErrors = prepared.fieldErrors;
+    throw error;
+  }
+  return prepared.data;
+};
+
 export const submitWebform = async (webformId, data) => {
+  const payload = rejectInvalidSubmission(data);
   const csrfToken = await getCsrfToken();
 
   try {
     const { data: response } = await drupalApi.post(
       '/webform_rest/submit',
-      { webform_id: webformId, ...data },
+      { webform_id: webformId, ...payload },
       {
         params: { _format: 'json' },
         timeout: 45000,
@@ -196,6 +208,7 @@ const getWebformOrigin = () => '/api';
  *   files[{fieldKey}][]    — multiple files
  */
 export const submitWebformWithFile = async (webformId, textData, fileData) => {
+  textData = rejectInvalidSubmission(textData);
   const fileEntries = Object.entries(fileData)
     .map(([key, value]) => {
       const multiple = Array.isArray(value);
