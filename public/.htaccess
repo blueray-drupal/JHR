@@ -14,6 +14,11 @@ RewriteRule ^form/(.*)$ http://backend.jhr.com.dedi8785.your-server.de/form/$1 [
 # without rebuilding the frontend. This must stay above the .xml 404 rule.
 RewriteRule ^rss\.xml$ http://backend.jhr.com.dedi8785.your-server.de/jhr-news/rss.xml [P,L]
 
+# /stations is a React page and also a real folder of map images.
+# Apache would otherwise serve the folder and return 403 on refresh.
+# Files inside the folder, such as /stations/maaap2.png, stay files.
+RewriteRule ^stations/?$ index.html [L]
+
 # If the requested file or directory exists, serve it directly.
 # robots.txt and sitemap.xml are real files, so they are not rewritten to the SPA.
 RewriteCond %{REQUEST_FILENAME} -f [OR]

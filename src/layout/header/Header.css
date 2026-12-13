@@ -803,6 +803,32 @@
         justify-content: center;
     }
 
+    .top-bar {
+        overflow: hidden;
+    }
+
+    .top-bar-tools {
+        margin-inline-end: 0;
+    }
+
+    .lang-btn {
+        gap: 4px;
+        padding: 0 8px;
+        font-size: 12px;
+        min-height: 28px;
+    }
+
+    .tool-btn,
+    .tool-btn-search {
+        min-height: 28px;
+        padding: 0 4px;
+    }
+
+    .tool-btn-icon-search {
+        width: 28px;
+        height: 28px;
+    }
+
     .top-bar-contact {
         gap: 4px;
     }
