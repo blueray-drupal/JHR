@@ -92,8 +92,8 @@
 }
 
 .stations-marker-btn {
-  width: 26px;
-  height: 43px;
+  width: 19px;
+  height: 34px;
   border: 0;
   padding: 0;
   cursor: pointer;
@@ -213,6 +213,10 @@
   object-fit: cover;
   border-radius: 8px;
   display: block;
+}
+
+.stations-detail-gallery img {
+  height: 240px;
 }
 
 .stations-detail-link {
