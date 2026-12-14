@@ -9,6 +9,13 @@ import {
 import './Stations.css';
 import { useLanguage } from '../../context/LanguageContext';
 
+function markerNorthOffset(position) {
+  if (!position) return Number.POSITIVE_INFINITY;
+  if (position.top != null) return position.top;
+  if (position.bottom != null) return 1018 - position.bottom;
+  return Number.POSITIVE_INFINITY;
+}
+
 function Stations() {
   const { t } = useLanguage();
   const [stations, setStations] = useState([]);
@@ -45,6 +52,11 @@ function Stations() {
   const activeStation = useMemo(
     () => stations.find((item) => item.branch === activeBranch) || stations[0] || null,
     [stations, activeBranch]
+  );
+
+  const stationsNorthToSouth = useMemo(
+    () => [...stations].sort((a, b) => markerNorthOffset(a.position) - markerNorthOffset(b.position)),
+    [stations]
   );
 
   useEffect(() => {
@@ -112,7 +124,7 @@ function Stations() {
           </div>
 
           <ul className="stations-picker" aria-label={t("اختيار المحطة")}>
-            {stations.map((station) => (
+            {stationsNorthToSouth.map((station) => (
               <li key={station.id}>
                 <button
                   type="button"

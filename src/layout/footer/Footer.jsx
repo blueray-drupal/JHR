@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
-import { fetchFooterData, parseContactLine } from "../../services/api/footerApi";
+import { defaultPolicyLinks, fetchFooterData, parseContactLine } from "../../services/api/footerApi";
 import "./footer.css";
 import facebookIcon from "../../../assets/facebook.svg";
 import instagramIcon from "../../../assets/insta.svg";
@@ -44,8 +44,6 @@ const defaultSocialIcons = [
 ];
 
 const copyrightMenu = {
-    policyLinksFallback:
-        "حقوق النشر - سياسة الخصوصية - شروط الاستخدام - إخلاء المسؤولية - سياسة سهولة التصفح - سياسة ملفات تعريف الارتباط - حقوق الملكية الفكرية",
     year: "جميع الحقوق محفوظة © 2026",
     organization: "مؤسسة الخط الحديدي الحجازي الأردني",
 };
@@ -227,12 +225,12 @@ function Footer() {
     const [importantLinks, setImportantLinks] = useState(defaultImportantLinks);
     const [partners, setPartners] = useState([]);
     const [socialIcons, setSocialIcons] = useState(defaultSocialIcons);
-    const [bottomLinks, setBottomLinks] = useState([]);
+    const [bottomLinks, setBottomLinks] = useState(defaultPolicyLinks);
 
     useEffect(() => {
         const loadFooterData = async () => {
             try {
-                const footerData = await fetchFooterData();
+                const footerData = await fetchFooterData(lang);
                 if (!footerData) return;
 
                 if (footerData.contactItems.length > 0) {
@@ -258,7 +256,7 @@ function Footer() {
         };
 
         loadFooterData();
-    }, []);
+    }, [lang]);
 
     return (
         <footer className="footer">
@@ -437,19 +435,15 @@ function Footer() {
                 <div className="footer-container footer-bottom-container">
                     <div className="footer-copyright">
                         <p className="footer-policy-links">
-                            {bottomLinks.length > 0 ? (
-                                bottomLinks
-                                    .map((item) => ({ ...item, label: t(item.title) }))
-                                    .filter((item) => item.label)
-                                    .map((item, index) => (
-                                        <React.Fragment key={item.id}>
-                                            {index > 0 && " - "}
-                                            <FooterPolicyLink title={item.label} link={item.link} />
-                                        </React.Fragment>
-                                    ))
-                            ) : (
-                                t(copyrightMenu.policyLinksFallback)
-                            )}
+                            {bottomLinks
+                                .map((item) => ({ ...item, label: t(item.title) }))
+                                .filter((item) => item.label && item.link)
+                                .map((item, index) => (
+                                    <React.Fragment key={item.id}>
+                                        {index > 0 && " - "}
+                                        <FooterPolicyLink title={item.label} link={item.link} />
+                                    </React.Fragment>
+                                ))}
                         </p>
                         <p>{t(copyrightMenu.year)} - {t(copyrightMenu.organization)}</p>
                     </div>

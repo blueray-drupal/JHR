@@ -5,7 +5,19 @@
  * Media URLs from Drupal that are already absolute (http...) stay absolute.
  * Relative file paths are prefixed with /api so they also go through the proxy.
  */
+import { siteContentLang } from "../../utils/contentLanguage";
+
 export const apiBaseUrl = "/api";
+
+/**
+ * Drupal serves the English translation on /jsonapi and the Arabic one on /ar/jsonapi.
+ * English has no language prefix on this site.
+ */
+export function siteJsonApiPath(path, lang = siteContentLang()) {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  const prefix = lang === "ar" ? "/ar" : "";
+  return `${apiBaseUrl}${prefix}${normalized}`;
+}
 
 export const drupalPublicUrl = (
   import.meta.env.VITE_DRUPAL_URL || "http://backend.jhr.com.dedi8785.your-server.de"

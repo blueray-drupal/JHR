@@ -3,16 +3,16 @@ import { cleanContentTitle, visibleForSite } from '../../utils/contentLanguage';
 
 /** Marker positions from theme/css/inner.css (#block-quicktabsalmhtat) */
 export const STATION_MARKER_POSITIONS = {
-  1: { top: 325, left: 226 },
-  2: { top: 383, left: 217 },
-  3: { top: 351, left: 215 },
-  4: { top: 413, left: 218 },
-  5: { top: 362, left: 193 },
+  1: { top: 306, left: 241 },
+  2: { top: 372, left: 232 },
+  3: { top: 324, left: 230 },
+  4: { top: 400, left: 233 },
+  5: { top: 342, left: 213 },
   6: { top: 287, left: 262 },
-  7: { top: 232, left: 276 },
-  8: { top: 271, left: 272 },
-  9: { top: 497, left: 248 },
-  10: { bottom: 222, left: 178 },
+  7: { top: 204, left: 293 },
+  8: { top: 257, left: 281 },
+  9: { top: 483, left: 265 },
+  10: { bottom: 223, left: 191 },
 };
 
 export const STATIONS_MAP_BG = '/stations/maaap2.png';
