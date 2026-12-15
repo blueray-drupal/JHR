@@ -5,6 +5,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import { parseDrupalMultipleNodes } from "../../utils/drupalParser";
 import "./BasicPage.css";
 import { drupalBaseUrl, siteJsonApiPath } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 function pagePath(item) {
     const raw = item?.field_link;
@@ -39,10 +40,15 @@ function BasicPage() {
                 }
 
                 const data = await response.json();
-                const allPages = parseDrupalMultipleNodes(data, baseUrl);
+                const allPages = parseDrupalMultipleNodes(data, baseUrl, { keepAllLanguages: true });
                 const current = location.pathname.replace(/\/+$/, "").toLowerCase();
+                const match = allPages.find((item) => pagePath(item) === current) || null;
 
-                setPage(allPages.find((item) => pagePath(item) === current) || null);
+                if (match && match.visibleOnSite === false && lang === "en") {
+                    setPage({ untranslated: true });
+                } else {
+                    setPage(match && match.visibleOnSite !== false ? match : null);
+                }
             } catch (error) {
                 console.log(error);
             } finally {
@@ -67,10 +73,14 @@ function BasicPage() {
             isLoading={loading}
             loadingType="content"
         >
-            <div
-                className="basic-page-body"
-                dangerouslySetInnerHTML={{ __html: body }}
-            />
+            {page?.untranslated ? (
+                <TranslationUnavailable />
+            ) : (
+                <div
+                    className="basic-page-body"
+                    dangerouslySetInnerHTML={{ __html: body }}
+                />
+            )}
         </PageLayout>
     );
 }

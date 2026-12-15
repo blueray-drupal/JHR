@@ -4,6 +4,7 @@ import PageLayout from '../../layout/page_layout/PageLayout';
 import { parseDrupalSingleNode } from '../../utils/drupalParser';
 import './NewsDetails.css';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 function ConferencesDetails() {
     const { id } = useParams();
@@ -58,7 +59,8 @@ function ConferencesDetails() {
             isLoading={loading}
             loadingType="detail"
         >
-            {item && (
+            {item?.untranslated && <TranslationUnavailable />}
+            {item && !item.untranslated && (
                 <div className="news-details">
                     <div
                         className="news-details-body"

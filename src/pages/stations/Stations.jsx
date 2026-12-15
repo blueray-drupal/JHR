@@ -8,6 +8,7 @@ import {
 } from '../../services/api/stationsApi';
 import './Stations.css';
 import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 function markerNorthOffset(position) {
   if (!position) return Number.POSITIVE_INFINITY;
@@ -78,7 +79,9 @@ function Stations() {
       loadingType="content"
     >
       {!loading && stations.length === 0 && (
-        <p className="stations-empty">{t("لا توجد محطات متاحة حالياً.")}</p>
+        stations.untranslated
+          ? <TranslationUnavailable />
+          : <p className="stations-empty">{t("لا توجد محطات متاحة حالياً.")}</p>
       )}
 
       {!loading && stations.length > 0 && (

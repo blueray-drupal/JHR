@@ -1,4 +1,4 @@
-import { cleanContentTitle, containsArabic, visibleForSite } from "./contentLanguage";
+import { cleanContentTitle, containsArabic, siteContentLang, visibleForSite } from "./contentLanguage";
 
 /**
  * Helper لفك واستخراج النصوص والـ Rich Text Formatted Fields
@@ -277,7 +277,7 @@ export const parseDrupalMultipleNodes = (jsonResponse, domainUrl = '', options =
 
     const included = jsonResponse.included || [];
 
-    return jsonResponse.data.flatMap((item) => {
+    const nodes = jsonResponse.data.flatMap((item) => {
         const attr = item.attributes || {};
         const title = cleanContentTitle(attr.title || "");
         const rel = item.relationships || {};
@@ -285,7 +285,7 @@ export const parseDrupalMultipleNodes = (jsonResponse, domainUrl = '', options =
         const mediaFields = extractMediaFields(rel, included, domainUrl);
         const paragraphFields = extractParagraphs(rel, included, domainUrl);
         const bodySample = extractFormattedText(attr.body) || extractFormattedText(attr.field_body);
-        if (!options.keepAllLanguages && !visibleForSite(contentProbe(title, bodySample, paragraphFields))) return [];
+        const visibleOnSite = visibleForSite(contentProbe(title, bodySample, paragraphFields));
 
         const rawSummary =
             extractFormattedText(attr.body?.summary) ||
@@ -317,8 +317,16 @@ export const parseDrupalMultipleNodes = (jsonResponse, domainUrl = '', options =
             ...extractTaxonomyFields(rel, included),
 
             rawAttributes: attr,
+            visibleOnSite,
         };
     });
+
+    const visible = options.keepAllLanguages ? nodes : nodes.filter((node) => node.visibleOnSite);
+    Object.defineProperty(visible, "untranslated", {
+        value: siteContentLang() === "en" && nodes.length > 0 && visible.length === 0,
+        enumerable: false,
+    });
+    return visible;
 };
 
 /**
@@ -338,7 +346,9 @@ export const parseDrupalSingleNode = (jsonResponse, domainUrl = '') => {
     const mediaFields = extractMediaFields(rel, included, domainUrl);
     const paragraphFields = extractParagraphs(rel, included, domainUrl);
     const bodySample = extractFormattedText(attr.body) || extractFormattedText(attr.field_body);
-    if (!visibleForSite(contentProbe(title, bodySample, paragraphFields))) return null;
+    if (!visibleForSite(contentProbe(title, bodySample, paragraphFields))) {
+        return siteContentLang() === "en" && (title || bodySample) ? { untranslated: true } : null;
+    }
 
     const mainImage =
         mediaFields.field_media_image ||

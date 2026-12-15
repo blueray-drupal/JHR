@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import PageLayout from "../../layout/page_layout/PageLayout";
 import "./Services.css";
 import { fetchServices } from "../../services/api/servicesApi";
+import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
 import { withReadablePhoneNumbers } from "./serviceHtml";
 
 function VenueBooking() {
@@ -49,6 +50,7 @@ function VenueBooking() {
             isLoading={loading}
             loadingType="content"
         >
+            {section?.untranslated && <TranslationUnavailable />}
             {item && (
                 <div className="venue-booking-content venue-booking-page">
                     <div className="venue-image-wrapper">

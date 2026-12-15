@@ -3,6 +3,7 @@ import PageLayout from "../../layout/page_layout/PageLayout";
 import { parseDrupalMultipleNodes } from "../../utils/drupalParser";
 import "./Faq.css";
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
 
 function answerMarkup(answer) {
     if (answer == null) return "";
@@ -50,6 +51,7 @@ function Faq() {
             loadingType="faq"
         >
             <div className="faq-container">
+                {questions.untranslated && questions.length === 0 && <TranslationUnavailable />}
                 {questions.map((question) => (
                     <section key={question.id} className="faq-item">
                         <h2 className="faq-question">{question.title}</h2>

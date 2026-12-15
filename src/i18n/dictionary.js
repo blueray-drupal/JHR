@@ -167,6 +167,8 @@ export const EN = {
     "لا توجد محطات متاحة حالياً.": "No stations are available right now.",
     "لا توجد عطاءات متاحة حالياً.": "No tenders are available right now.",
     "لا توجد نتائج مطابقة لبحثك": "No results match your search.",
+    "سنة من التاريخ": "Years of history",
+    "الترجمة غير متوفرة حالياً": "Translation is not available yet.",
     "أشهر": "Months",
     "أيام": "Days",
     "ساعات": "Hours",

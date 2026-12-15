@@ -4,6 +4,7 @@ import { FactsHomeSkeleton } from '../../components/skeleton/PageSkeletons';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import { useLanguage } from '../../context/LanguageContext';
 import { visibleForSite } from '../../utils/contentLanguage';
+import TranslationUnavailable, { carryUntranslated } from '../../components/translation/TranslationUnavailable';
 
 const baseUrl = drupalBaseUrl;
 
@@ -58,8 +59,13 @@ function getElapsedParts(now = new Date()) {
     };
 }
 
-function isHistoryYearsFact(label) {
-    return String(label || '').includes('سنة من التاريخ');
+const HISTORY_FACT_ID = "44a25aa1-6abb-4639-a023-0e41502130b3";
+
+function isHistoryYearsFact(fact, label) {
+    const text = String(label || "");
+    if (fact?.id === HISTORY_FACT_ID) return true;
+    if (text.includes("سنة من التاريخ")) return true;
+    return /years?\s+of\s+history/i.test(text);
 }
 
 function LiveElapsedTicker({ elapsed }) {
@@ -85,6 +91,7 @@ function LiveElapsedTicker({ elapsed }) {
 }
 
 export default function Facts() {
+    const { t, lang } = useLanguage();
     const [facts, setFacts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [elapsed, setElapsed] = useState(() => getElapsedParts());
@@ -105,7 +112,8 @@ export default function Facts() {
                 const nodes = parseDrupalMultipleNodes(data, baseUrl);
                 const factsNode = nodes[0];
 
-                const items = (factsNode?.files ?? []).filter((fact) => {
+                const sourceFacts = factsNode?.files ?? [];
+                const items = sourceFacts.filter((fact) => {
                     const label = fact.field_number || stripHtml(fact.body) || fact.title;
                     return visibleForSite(label);
                 }).map((fact) => {
@@ -115,11 +123,13 @@ export default function Facts() {
                         image: fact.image,
                         title: fact.title,
                         number: label,
-                        isHistoryYears: isHistoryYearsFact(label),
+                        isHistoryYears: isHistoryYearsFact(fact, label),
                     };
                 });
 
-                setFacts(items);
+                const missingTranslation = nodes.untranslated
+                    || (lang === "en" && sourceFacts.length > 0 && items.length === 0);
+                setFacts(carryUntranslated(missingTranslation ? { untranslated: true } : nodes, items));
             } catch (error) {
                 console.error('Error fetching facts:', error);
             } finally {
@@ -143,7 +153,14 @@ export default function Facts() {
     }, [facts]);
 
     if (!loading && facts.length === 0) {
-        return null;
+        if (!facts.untranslated) return null;
+        return (
+            <section className="facts-section">
+                <div className="facts-container">
+                    <TranslationUnavailable />
+                </div>
+            </section>
+        );
     }
 
     if (loading) {
@@ -163,6 +180,7 @@ export default function Facts() {
                     const displayNumber = fact.isHistoryYears
                         ? String(elapsed.years)
                         : fact.title;
+                    const displayLabel = fact.isHistoryYears ? t("سنة من التاريخ") : fact.number;
 
                     return (
                         <div
@@ -171,12 +189,12 @@ export default function Facts() {
                         >
                             <div className="fact-icon">
                                 {fact.image && (
-                                    <img src={fact.image} alt={fact.number || fact.title} />
+                                    <img src={fact.image} alt={displayLabel || fact.title} />
                                 )}
                             </div>
                             <div className="fact-content">
                                 <span className="fact-number">{displayNumber}</span>
-                                <h3 className="fact-title">{fact.number}</h3>
+                                <h3 className="fact-title">{displayLabel}</h3>
                             </div>
                             {fact.isHistoryYears && (
                                 <LiveElapsedTicker elapsed={elapsed} />

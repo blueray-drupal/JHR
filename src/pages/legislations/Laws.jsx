@@ -5,6 +5,7 @@ import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import FileSize from '../../components/fileSize/FileSize';
 import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 
 
@@ -72,6 +73,7 @@ function Laws() {
             loadingType="files"
         >
             <div className="info-center-container">
+                {files.untranslated && files.length === 0 && <TranslationUnavailable />}
                 <div className="reports-table-container">
                     <table className="reports-table">
                         <thead>

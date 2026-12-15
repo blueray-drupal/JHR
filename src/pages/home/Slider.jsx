@@ -11,6 +11,7 @@ import './Home.css';
 
 import { Autoplay, Navigation } from 'swiper/modules';
 import { SliderHeroSkeleton } from '../../components/skeleton/PageSkeletons';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 const baseUrl = drupalBaseUrl;
 
@@ -108,7 +109,12 @@ export default function Slider() {
     }, []);
 
     if (!loading && sliderData.length === 0) {
-        return null;
+        if (!sliderData.untranslated) return null;
+        return (
+            <div className="hero-slider-container">
+                <TranslationUnavailable />
+            </div>
+        );
     }
 
     if (loading) {

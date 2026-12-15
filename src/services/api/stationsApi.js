@@ -1,5 +1,5 @@
 import { apiBaseUrl, drupalPublicUrl, fetchAllDrupal, toApiUrl } from './drupalUrl';
-import { cleanContentTitle, visibleForSite } from '../../utils/contentLanguage';
+import { cleanContentTitle, siteContentLang, visibleForSite } from '../../utils/contentLanguage';
 
 /** Marker positions from theme/css/inner.css (#block-quicktabsalmhtat) */
 export const STATION_MARKER_POSITIONS = {
@@ -69,11 +69,17 @@ export async function fetchStations() {
   );
   const included = payload.included || [];
 
-  return (payload.data || [])
+  const stations = (payload.data || [])
     .map((node) => mapStation(node, included))
-    .filter((station) => station.branch >= 1 && station.branch <= 10)
+    .filter((station) => station.branch >= 1 && station.branch <= 10);
+  const visible = stations
     .filter((station) => visibleForSite(station.title))
     .sort((a, b) => a.branch - b.branch);
+  Object.defineProperty(visible, "untranslated", {
+    value: siteContentLang() === "en" && stations.length > 0 && visible.length === 0,
+    enumerable: false,
+  });
+  return visible;
 }
 
 /**
@@ -96,7 +102,8 @@ export async function fetchStationById(uuid) {
   if (!payload?.data) return null;
 
   const station = mapStation(payload.data, payload.included || []);
-  return visibleForSite(station.title) ? station : null;
+  if (visibleForSite(station.title)) return station;
+  return siteContentLang() === "en" ? { untranslated: true } : null;
 }
 
 export { apiBaseUrl };

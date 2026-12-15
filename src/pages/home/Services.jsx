@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { fetchServices } from '../../services/api/servicesApi';
 import { ServicesHomeSkeleton } from '../../components/skeleton/PageSkeletons';
 import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 const stripHtml = (html) => {
     if (!html) return '';
@@ -9,7 +10,7 @@ const stripHtml = (html) => {
 };
 
 function Services() {
-    const { t } = useLanguage();
+    const { t, lang } = useLanguage();
     const [section, setSection] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -33,7 +34,15 @@ function Services() {
     const sectionTitle = t(section?.title) || t('خدماتنا');
 
     if (!loading && servicesItems.length === 0) {
-        return null;
+        const missing = section?.untranslated || (lang === "en" && section?.files?.length > 0);
+        if (!missing) return null;
+        return (
+            <section className="services-home">
+                <div className="services-container">
+                    <TranslationUnavailable />
+                </div>
+            </section>
+        );
     }
 
     if (loading) {

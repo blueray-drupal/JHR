@@ -4,6 +4,7 @@ import PageLayout from '../../layout/page_layout/PageLayout';
 import { parseDrupalSingleNode } from '../../utils/drupalParser';
 import { mapTenderNode } from '../../services/api/tendersApi';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 import './Tenders.css';
 
 const formatDateRange = (startDate, endDate) => {
@@ -65,7 +66,8 @@ function TenderDetails() {
             isLoading={loading}
             loadingType="detail"
         >
-            {tender && (
+            {tender?.untranslated && <TranslationUnavailable />}
+            {tender && !tender.untranslated && (
                 <>
                     <div className="tender-details-meta">
                         {tender.tenderNumber && (

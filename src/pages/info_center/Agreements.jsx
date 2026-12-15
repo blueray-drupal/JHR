@@ -3,6 +3,7 @@ import PageLayout from "../../layout/page_layout/PageLayout";
 import "./InfoCenter.css";
 import { parseDrupalMultipleNodes } from "../../utils/drupalParser";
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 import { useLanguage } from "../../context/LanguageContext";
 
 const ITEMS_PER_PAGE = 4;
@@ -100,6 +101,7 @@ function Agreements() {
             loadingType="projects"
         >
             <div className="info-center-container">
+                {files.untranslated && files.length === 0 && <TranslationUnavailable />}
 
                 {/* نموذج البحث */}
                 <div className="filter-controls-row">

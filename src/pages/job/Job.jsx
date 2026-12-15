@@ -4,6 +4,7 @@ import PageLayout from '../../layout/page_layout/PageLayout';
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import './Job.css';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
 import { useLanguage } from '../../context/LanguageContext';
 
 const formatDate = (date) => {
@@ -55,6 +56,7 @@ function Job() {
             loadingType="jobs"
         >
             <div className="jobs-wrapper">
+                {jobs.untranslated && jobs.length === 0 && <TranslationUnavailable />}
                 {jobs.map((job) => (
                     <div className="job-card" key={job.id}>
                         <div className="job-card-header">

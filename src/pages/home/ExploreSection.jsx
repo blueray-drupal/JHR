@@ -12,6 +12,7 @@ import dataImageIcon from "../../../assets/data_image.svg";
 import { parseDrupalMultipleNodes, toPlainText } from "../../utils/drupalParser";
 import { drupalBaseUrl } from "../../services/api/drupalUrl";
 import { useLanguage } from "../../context/LanguageContext";
+import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
 
 const DEFAULT_BANNER = {
     image: servicesBanner,
@@ -180,7 +181,14 @@ const ExploreSection = () => {
     const isSliderEnabled = visibleLinks.length > 4;
 
     if (!bannerText && visibleLinks.length === 0) {
-        return <BackToTop />;
+        return (
+            <section className="explore-section">
+                <BackToTop />
+                <div className="explore-container">
+                    <TranslationUnavailable />
+                </div>
+            </section>
+        );
     }
 
     return (

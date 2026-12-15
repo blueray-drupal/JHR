@@ -4,6 +4,7 @@ import PageLayout from '../../layout/page_layout/PageLayout';
 import { parseDrupalSingleNode } from '../../utils/drupalParser';
 import './Job.css';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 const formatDate = (date) => {
     if (!date) return '';
@@ -63,7 +64,8 @@ function JobDetails() {
             isLoading={loading}
             loadingType="detail"
         >
-            {job && (
+            {job?.untranslated && <TranslationUnavailable />}
+            {job && !job.untranslated && (
                 <div className="job-details">
                     <div className="details-header">
                         <div className="job-card-header">

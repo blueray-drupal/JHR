@@ -33,6 +33,7 @@
  */
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import TranslationUnavailable from '../translation/TranslationUnavailable';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { fetchWebformElements, submitWebform, submitWebformWithFile } from '../../services/api/drupalWebformApi';
@@ -838,7 +839,7 @@ const DrupalWebform = ({
   const formHasUntranslatedLabels = lang === 'en' && fields.some(
     (field) => containsArabic(field.title) && !hasEnglishEntry(field.title)
   );
-  if (formHasUntranslatedLabels) return null;
+  if (formHasUntranslatedLabels) return <TranslationUnavailable />;
 
   return (
     <form

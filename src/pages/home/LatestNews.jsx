@@ -5,6 +5,7 @@ import { fetchMediaCenterNews } from '../../services/api/mediaCenterApi';
 import { NewsRowSkeleton } from '../../components/skeleton/PageSkeletons';
 import { excerptText } from '../../utils/drupalParser';
 import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable, { carryUntranslated } from '../../components/translation/TranslationUnavailable';
 
 const CalendarIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -69,7 +70,7 @@ function LatestNews({ newsData }) {
 
     useEffect(() => {
         if (newsData?.length > 0) {
-            setNewsList(newsData.map(mapNewsItem).slice(0, 4));
+            setNewsList(carryUntranslated(newsData, newsData.map(mapNewsItem).slice(0, 4)));
             setLoading(false);
             return;
         }
@@ -77,7 +78,7 @@ function LatestNews({ newsData }) {
         const loadNews = async () => {
             try {
                 const news = await fetchMediaCenterNews();
-                setNewsList(news.map(mapNewsItem).slice(0, 4));
+                setNewsList(carryUntranslated(news, news.map(mapNewsItem).slice(0, 4)));
             } catch (error) {
                 console.error('Error fetching news:', error);
                 setNewsList([]);
@@ -100,7 +101,15 @@ function LatestNews({ newsData }) {
     }
 
     if (newsList.length === 0) {
-        return null;
+        if (!newsList.untranslated) return null;
+        return (
+            <section className="latest-news-section">
+                <div className="news-container">
+                    <h2 className="news-section-title">{t("آخر الأخبار")}</h2>
+                    <TranslationUnavailable />
+                </div>
+            </section>
+        );
     }
 
     return (

@@ -1,5 +1,6 @@
 // src/services/api/axios.config.js
 import axios from 'axios';
+import { localizeJsonApiUrl } from './drupalUrl';
 
 const DRUPAL_BASE_URL = (import.meta.env.VITE_DRUPAL_URL || 'http://backend.jhr.com.dedi8785.your-server.de').replace(/\/$/, '');
 
@@ -18,6 +19,9 @@ const drupalApi = axios.create({
 
 drupalApi.interceptors.request.use(
   (config) => {
+    if (typeof config.url === 'string') {
+      config.url = localizeJsonApiUrl(config.url);
+    }
     const token = localStorage.getItem('drupal_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

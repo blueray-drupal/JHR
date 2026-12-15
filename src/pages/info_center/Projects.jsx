@@ -4,6 +4,7 @@ import "./InfoCenter.css";
 import { Link } from "react-router-dom";
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 import { useLanguage } from '../../context/LanguageContext';
 
 const ITEMS_PER_PAGE = 3;
@@ -107,6 +108,7 @@ function Projects() {
             loadingType="projects"
         >
             <div className="info-center-container projects-page">
+                {projects.untranslated && projects.length === 0 && <TranslationUnavailable />}
 
                 <div className="filter-controls-row">
                     <p className="filter-instruction">

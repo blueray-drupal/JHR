@@ -3,6 +3,7 @@ import PageLayout from "../../layout/page_layout/PageLayout";
 import { parseDrupalMultipleNodes } from "../../utils/drupalParser";
 import "./UsefulLinks.css";
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable, { carryUntranslated } from '../../components/translation/TranslationUnavailable';
 
 // تجميع الروابط حسب التصنيف (Taxonomy Term) مع الحفاظ على ترتيب المصطلحات
 const groupLinksByType = (links) => {
@@ -42,7 +43,7 @@ function UsefulLinks() {
                 const data = await response.json();
                 const allLinks = parseDrupalMultipleNodes(data, baseUrl);
 
-                setGroups(groupLinksByType(allLinks));
+                setGroups(carryUntranslated(allLinks, groupLinksByType(allLinks)));
             } catch (error) {
                 console.log(error);
             } finally {
@@ -66,6 +67,7 @@ function UsefulLinks() {
             loadingType="useful-links"
         >
             <div className="useful-links-container">
+                {groups.untranslated && groups.length === 0 && <TranslationUnavailable />}
                 {groups.map((group) => (
                     <section key={group.id} className="useful-links-group">
                         <h2 className="useful-links-group-title">{group.name}</h2>

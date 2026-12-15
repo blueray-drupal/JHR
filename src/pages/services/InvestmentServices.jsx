@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import PageLayout from "../../layout/page_layout/PageLayout";
 import "./Services.css";
 import { fetchServices } from "../../services/api/servicesApi";
+import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
 
 function InvestmentServices() {
     const breadcrumb = [
@@ -48,6 +49,7 @@ function InvestmentServices() {
             isLoading={loading}
             loadingType="content"
         >
+            {section?.untranslated && <TranslationUnavailable />}
             {item && (
                 <div className="cargo-content">
                     <p className="cargo-paragraph" style={{ whiteSpace: "pre-line" }}>

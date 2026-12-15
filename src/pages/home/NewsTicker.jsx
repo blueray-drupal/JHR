@@ -5,6 +5,7 @@ import { fetchMediaCenterNews } from '../../services/api/mediaCenterApi';
 import { NewsTickerSkeleton } from '../../components/skeleton/PageSkeletons';
 import { toPlainText } from '../../utils/drupalParser';
 import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 const TICKER_LIMIT = 12;
 const SECONDS_PER_ITEM = 6;
@@ -56,7 +57,13 @@ function NewsTicker({ newsItems }) {
     }
 
     if (items.length === 0) {
-        return null;
+        const missing = newsItems?.untranslated || fetchedNews.untranslated;
+        if (!missing) return null;
+        return (
+            <div className="news-ticker-bar">
+                <TranslationUnavailable compact />
+            </div>
+        );
     }
 
     const duplicatedItems = [...items, ...items];

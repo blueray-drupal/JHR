@@ -4,6 +4,7 @@ import PageLayout from '../../layout/page_layout/PageLayout';
 import { fetchTenders } from '../../services/api/tendersApi';
 import './Tenders.css';
 import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 const formatDateRange = (startDate, endDate) => {
     if (startDate && endDate) {
@@ -47,7 +48,9 @@ function Tenders() {
             loadingType="tenders"
         >
             {!loading && tenders.length === 0 && (
-                <p className="tenders-empty">{t("لا توجد عطاءات متاحة حالياً.")}</p>
+                tenders.untranslated
+                    ? <TranslationUnavailable />
+                    : <p className="tenders-empty">{t("لا توجد عطاءات متاحة حالياً.")}</p>
             )}
 
             {!loading && tenders.length > 0 && (

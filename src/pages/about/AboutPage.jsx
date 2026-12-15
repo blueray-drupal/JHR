@@ -3,6 +3,7 @@ import PageLayout from '../../layout/page_layout/PageLayout';
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { ABOUT_SIDEBAR } from './aboutConfig';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 import './About.css';
 
 const formatYear = (date) => {
@@ -37,7 +38,7 @@ function AboutPage({ sectionPosition }) {
                 const found = allSections.find(s => s.field_section_position === sectionPosition)
                     || allSections.find(s => s.field_section_position === 'about_us');
 
-                setSection(found);
+                setSection(allSections.untranslated ? { untranslated: true } : found);
 
             }
             catch (error) {
@@ -208,7 +209,8 @@ function AboutPage({ sectionPosition }) {
             isLoading={loading}
             loadingType={aboutLoadingType}
         >
-            {section && renderContent()}
+            {section?.untranslated && <TranslationUnavailable />}
+            {section && !section.untranslated && renderContent()}
         </PageLayout>
     );
 }

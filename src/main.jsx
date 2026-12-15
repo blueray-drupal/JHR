@@ -7,6 +7,9 @@ import AOS from 'aos'
 import { BrowserRouter } from "react-router-dom";
 import { LanguageProvider } from './context/LanguageContext';
 import { applySitePreferences, loadSitePreferences } from './utils/sitePreferences';
+import { installContentLanguageFetch } from './services/api/drupalUrl';
+
+installContentLanguageFetch();
 
 applySitePreferences(loadSitePreferences());
 

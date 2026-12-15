@@ -19,6 +19,30 @@ export function siteJsonApiPath(path, lang = siteContentLang()) {
   return `${apiBaseUrl}${prefix}${normalized}`;
 }
 
+/** Arabic content lives under /ar/jsonapi. English is the unprefixed /jsonapi. */
+export function localizeJsonApiUrl(url, lang = siteContentLang()) {
+  if (lang !== "ar" || url == null) return url;
+  const value = String(url);
+  if (value.includes("/ar/jsonapi")) return value;
+  return value.replace(/\/jsonapi(?=\/|\?|$)/, "/ar/jsonapi");
+}
+
+export function installContentLanguageFetch() {
+  if (typeof window === "undefined" || window.__jhrLangFetch) return;
+  window.__jhrLangFetch = true;
+  const original = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    if (typeof input === "string" || input instanceof URL) {
+      return original(localizeJsonApiUrl(String(input)), init);
+    }
+    if (typeof Request !== "undefined" && input instanceof Request) {
+      const next = localizeJsonApiUrl(input.url);
+      if (next !== input.url) return original(new Request(next, input), init);
+    }
+    return original(input, init);
+  };
+}
+
 export const drupalPublicUrl = (
   import.meta.env.VITE_DRUPAL_URL || "http://backend.jhr.com.dedi8785.your-server.de"
 ).replace(/\/$/, "");
@@ -29,25 +53,29 @@ export const drupalBaseUrl = apiBaseUrl;
 /** Convert absolute Drupal URLs (e.g. pagination next) to same-origin /api paths */
 export function toApiUrl(urlOrPath) {
   if (!urlOrPath) return urlOrPath;
-  if (urlOrPath.startsWith("/api/") || urlOrPath === "/api") return urlOrPath;
+  if (urlOrPath.startsWith("/api/") || urlOrPath === "/api") return localizeJsonApiUrl(urlOrPath);
   if (urlOrPath.startsWith("/") && !urlOrPath.startsWith("//")) {
-    return `${apiBaseUrl}${urlOrPath}`;
+    return localizeJsonApiUrl(`${apiBaseUrl}${urlOrPath}`);
   }
 
+  let sameOrigin = urlOrPath;
   try {
     const parsed = new URL(urlOrPath, typeof window !== "undefined" ? window.location.origin : drupalPublicUrl);
-    return `${apiBaseUrl}${parsed.pathname}${parsed.search}`;
+    sameOrigin = `${apiBaseUrl}${parsed.pathname}${parsed.search}`;
   } catch {
     return urlOrPath;
   }
+  return localizeJsonApiUrl(sameOrigin);
 }
 
 export async function fetchAllDrupal(path) {
   const items = [];
   const included = [];
-  let url = path.startsWith("http") || path.startsWith("/api/")
-    ? toApiUrl(path)
-    : `${apiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`;
+  let url = localizeJsonApiUrl(
+    path.startsWith("http") || path.startsWith("/api/")
+      ? toApiUrl(path)
+      : `${apiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`
+  );
 
   while (url) {
     const response = await fetch(url);
