@@ -1,4 +1,6 @@
 import { drupalApi } from './axios.config.js';
+import { EN } from '../../i18n/dictionary.js';
+import { visibleForSite } from '../../utils/contentLanguage.js';
 
 const stripHtml = (html = '') =>
   String(html || '')
@@ -44,6 +46,7 @@ export const STATIC_SEARCH_PAGES = [
   { title: 'الأسئلة الأكثر تكراراً', path: '/faq', badge: 'صفحة', description: 'الأسئلة الشائعة.' },
   { title: 'روابط مفيدة', path: '/useful-links', badge: 'صفحة', description: 'روابط مفيدة.' },
   { title: 'خريطة الموقع', path: '/sitemap', badge: 'صفحة', description: 'خريطة صفحات الموقع.' },
+  { title: 'مدونة السلوك الوظيفي', path: '/code-of-conduct', badge: 'صفحة', description: 'مدونة السلوك الوظيفي.' },
 ];
 
 const MEDIA_PATHS = {
@@ -144,16 +147,55 @@ const SEARCHABLE_CONTENT = [
   },
 ];
 
+/** Normalize Arabic letters so matching is more forgiving. */
+function normalizeArabic(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/\u0640/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Remove Arabic definite article ال from the start of each word. */
+function stripArabicDefiniteArticle(text) {
+  return normalizeArabic(text).replace(
+    /(^|[^\u0600-\u06FF])ال(?=[\u0600-\u06FF])/g,
+    '$1'
+  );
+}
+
+function englishLabel(text) {
+  return Object.prototype.hasOwnProperty.call(EN, text) ? EN[text] : '';
+}
+
 function matchesQuery(text, query) {
-  return String(text || '').toLowerCase().includes(query.toLowerCase());
+  const haystack = stripArabicDefiniteArticle(text);
+  const needle = stripArabicDefiniteArticle(query);
+  if (!needle) return false;
+  return haystack.includes(needle);
+}
+
+function fieldMatches(text, query) {
+  if (matchesQuery(text, query)) return true;
+  const english = englishLabel(text);
+  return Boolean(english) && matchesQuery(english, query);
+}
+
+function searchTermVariants(query) {
+  const term = query.trim();
+  const stripped = stripArabicDefiniteArticle(term);
+  return [...new Set([term, stripped].filter(Boolean))];
 }
 
 function filterStaticPages(query) {
   return STATIC_SEARCH_PAGES.filter(
     (page) =>
-      matchesQuery(page.title, query) ||
-      matchesQuery(page.description, query) ||
-      matchesQuery(page.badge, query)
+      fieldMatches(page.title, query) ||
+      fieldMatches(page.description, query) ||
+      fieldMatches(page.badge, query)
   ).map((page) => ({
     id: `static-${page.path}`,
     ...page,
@@ -176,27 +218,46 @@ async function searchNodesByTitle(type, query) {
 }
 
 function mapDrupalResults(nodes, config) {
-  return nodes.map((node) => ({
+  return nodes.flatMap((node) => {
+    const title = node.attributes.title;
+    if (!visibleForSite(title)) return [];
+    return [{
     id: node.id,
-    title: node.attributes.title,
+    title,
     path: config.getPath(node),
     badge: config.badge,
     description: config.getDescription(node) || config.badge,
-  }));
+    }];
+  });
 }
 
 export async function searchSite(query) {
   const term = query.trim();
   if (!term) return [];
 
+  const variants = searchTermVariants(term);
   const staticResults = filterStaticPages(term);
 
   const drupalBatches = await Promise.allSettled(
     SEARCHABLE_CONTENT.map(async (config) => {
-      const nodes = await searchNodesByTitle(config.type, term);
+      const batches = await Promise.all(
+        variants.map((variant) => searchNodesByTitle(config.type, variant))
+      );
+      const seenIds = new Set();
+      const nodes = batches.flat().filter((node) => {
+        if (!node?.id || seenIds.has(node.id)) return false;
+        seenIds.add(node.id);
+        return true;
+      });
       return mapDrupalResults(nodes, config);
     })
   );
+
+  if (drupalBatches.length > 0 && drupalBatches.every((batch) => batch.status === "rejected")) {
+    const error = new Error("search-failed");
+    error.partialResults = staticResults;
+    throw error;
+  }
 
   const drupalResults = drupalBatches
     .filter((batch) => batch.status === 'fulfilled')

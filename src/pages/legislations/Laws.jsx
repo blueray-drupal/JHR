@@ -4,12 +4,15 @@ import "../info_center/InfoCenter.css";
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import FileSize from '../../components/fileSize/FileSize';
+import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 
 
 
 
 function Laws() {
+    const { t } = useLanguage();
 
     const baseUrl = drupalBaseUrl;
 
@@ -70,14 +73,15 @@ function Laws() {
             loadingType="files"
         >
             <div className="info-center-container">
+                {files.untranslated && files.length === 0 && <TranslationUnavailable />}
                 <div className="reports-table-container">
                     <table className="reports-table">
                         <thead>
                             <tr>
-                                <th className="col-file-name">اسم الملف</th>
-                                <th className="col-type">النوع</th>
-                                <th className="col-size">الحجم</th>
-                                <th className="col-action">عرض وتحميل</th>
+                                <th className="col-file-name">{t("اسم الملف")}</th>
+                                <th className="col-type">{t("النوع")}</th>
+                                <th className="col-size">{t("الحجم")}</th>
+                                <th className="col-action">{t("عرض وتحميل")}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -112,7 +116,7 @@ function Laws() {
                                             href={item.file.url}
                                             download
                                             className="table-download-btn"
-                                            title="تحميل"
+                                            title={t("تحميل")}
                                             target="_blank"
                                         >
                                             <svg

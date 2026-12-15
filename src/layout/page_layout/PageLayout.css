@@ -70,7 +70,7 @@
     align-items: center;
     gap: 8px;
     color: #181818 !important;
-    text-align: right;
+    text-align: start;
     font-family: Cairo, sans-serif;
     font-size: 35px;
     font-style: normal;
@@ -95,6 +95,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    flex-wrap: wrap;
 }
 
 .page-header-row .breadcrumb {
@@ -102,10 +103,40 @@
     min-width: 0;
 }
 
-.page-share-wrap {
-    position: relative;
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
     margin-inline-start: auto;
     flex-shrink: 0;
+}
+
+.page-share-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.page-print-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #000;
+    font-family: Cairo, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+.page-print-btn:hover {
+    color: var(--link-hover-color);
+    text-decoration: underline;
+}
+
+[data-theme="dark"] .page-print-btn,
+[data-theme="dark"] .page-share-btn,
+[data-theme="dark"] .page-share-option {
+    color: var(--text-color);
 }
 
 .page-share-btn {
@@ -150,7 +181,7 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 24px;
-    text-align: right;
+    text-align: start;
     padding: 8px 10px;
     border-radius: 6px;
     cursor: pointer;
@@ -287,4 +318,189 @@
     padding-bottom: 10px;
     border-bottom: 2px solid var(--secondary-color);
     margin-bottom: 24px;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 14mm;
+    }
+
+    html,
+    body,
+    .app-wrapper {
+        background: #fff !important;
+        color: #111 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    html[dir="rtl"],
+    html[dir="rtl"] body,
+    html[dir="rtl"] .inner-page-wrapper,
+    html[dir="rtl"] .main-content,
+    html[dir="rtl"] .main-page-title {
+        direction: rtl;
+        text-align: start;
+    }
+
+    .site-header,
+    .footer,
+    .a11y-widget,
+    .page-rating,
+    .sidebar-wrapper,
+    .breadcrumb,
+    .page-share-wrap,
+    .page-print-btn,
+    .back-link,
+    .page-header-inner::before {
+        display: none !important;
+    }
+
+    .inner-page-wrapper,
+    .page-header-band,
+    .page-header-inner,
+    .inner-page-container,
+    .page-content-grid,
+    .main-content,
+    .full-content {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #111 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+    }
+
+    .main-page-title {
+        color: #111 !important;
+        font-size: 22pt !important;
+        line-height: 1.4 !important;
+        margin: 0 0 8mm !important;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    .main-page-title::before {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .section-title {
+        color: #111 !important;
+        border-bottom-color: #111 !important;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    .main-content,
+    .news-details,
+    .news-details-body,
+    .basic-page-body,
+    .about-body,
+    .welcome-text {
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+        break-inside: auto;
+        page-break-inside: auto;
+        color: #111 !important;
+    }
+
+    .main-content p,
+    .main-content li {
+        orphans: 3;
+        widows: 3;
+    }
+
+    .main-content h1,
+    .main-content h2,
+    .main-content h3,
+    .main-content h4 {
+        break-after: avoid;
+        page-break-after: avoid;
+        color: #111 !important;
+    }
+
+    .main-content img,
+    .news-details-image img,
+    .org-chart-image img,
+    .welcome-image img {
+        display: block !important;
+        max-width: 100% !important;
+        width: auto !important;
+        height: auto !important;
+        max-height: none !important;
+        object-fit: contain !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .news-details-image,
+    .org-chart-image,
+    .welcome-image,
+    .about-table-wrapper,
+    .reports-table-container {
+        overflow: visible !important;
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    .main-content table,
+    .about-table,
+    .reports-table {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        border-collapse: collapse !important;
+        break-inside: auto;
+        page-break-inside: auto;
+    }
+
+    .main-content thead {
+        display: table-header-group;
+    }
+
+    .main-content tr,
+    .main-content img {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .main-content th,
+    .main-content td,
+    .about-table th,
+    .about-table td {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        color: #111 !important;
+        background: #fff !important;
+        border: 1px solid #bbb !important;
+    }
+
+    .main-content a,
+    .main-content .position-badge,
+    .main-content span,
+    .main-content p,
+    .main-content li,
+    .main-content strong {
+        color: #111 !important;
+    }
+
+    .main-content .position-badge {
+        background: transparent !important;
+        border: 1px solid #111 !important;
+    }
+
+    .main-content a {
+        text-decoration: none;
+    }
 }

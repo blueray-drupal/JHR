@@ -1,29 +1,54 @@
-/* Map alone first; box absolute on the right so marker coords stay exact */
+/* Full map image, scaled from a 1004px stage so marker pixels stay on the artwork */
 .stations-page {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  height: 1018px;
-  overflow: hidden;
-  background-position: center left;
+  height: auto;
+  overflow: visible;
+  background-position: top left;
   background-repeat: no-repeat;
-  background-size: 83%;
+  background-size: 0 0;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 8px;
 }
 
 .stations-map {
+  container-type: inline-size;
   position: relative;
-  width: 50%;
-  height: 1018px;
-  float: left;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  aspect-ratio: 5422 / 6121;
+  height: auto;
+  overflow: hidden;
+  background-image: inherit;
+  background-size: 0 0;
+}
+
+.stations-map-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1004px;
+  height: calc(1004px * 6121 / 5422);
+  transform: scale(calc(100cqi / 1004px));
+  transform-origin: top left;
+  background-image: inherit;
+  background-repeat: no-repeat;
+  background-position: top left;
+  background-size: 100% 100%;
 }
 
 .stations-markers {
   list-style: none;
   margin: 0;
   padding: 0;
-  position: relative;
+  position: absolute;
+  top: calc((1004px * 6121 / 5422 - 1018px) / 2);
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 1018px;
 }
 
 .stations-marker {
@@ -33,9 +58,42 @@
   z-index: 2;
 }
 
+.stations-marker.is-active {
+  z-index: 3;
+}
+
+.stations-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+}
+
+.stations-picker button {
+  flex: 0 0 auto;
+  border: 1px solid #0c6f8c;
+  background: #fff;
+  color: #0c6f8c;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.stations-picker button.is-active {
+  background: #0c6f8c;
+  color: #fff;
+}
+
 .stations-marker-btn {
-  width: 26px;
-  height: 43px;
+  width: 19px;
+  height: 34px;
   border: 0;
   padding: 0;
   cursor: pointer;
@@ -62,7 +120,7 @@
 
 .stations-marker.is-active .stations-marker-btn span,
 .stations-marker:hover .stations-marker-btn span {
-  font-size: 8px;
+  font-size: calc(12px * 1004 / 100cqi);
   color: #fff;
   background: #0c6f8c;
   transform: scale(1.1);
@@ -70,16 +128,16 @@
 }
 
 .stations-detail-panel {
-  position: absolute;
-  top: 50%;
-  right: 27px;
-  width: 49%;
-  max-height: calc(100% - 48px);
-  transform: translateY(-50%);
-  overflow-x: hidden;
-  overflow-y: auto;
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  max-height: none;
+  transform: none;
+  overflow: visible;
   z-index: 3;
   box-sizing: border-box;
+  margin-top: 0;
   padding: 25px;
   background: #ffffffd4;
   border-radius: 10px;
@@ -157,6 +215,10 @@
   display: block;
 }
 
+.stations-detail-gallery img {
+  height: 240px;
+}
+
 .stations-detail-link {
   display: inline-flex;
   align-items: center;
@@ -199,40 +261,12 @@
 }
 
 @media (max-width: 992px) {
-  .stations-page {
-    height: auto;
-    overflow: visible;
-    background-size: contain;
-    padding-bottom: 24px;
-  }
-
-  .stations-map {
-    float: none;
-    width: 100%;
-    height: 640px;
-  }
-
-  .stations-detail-panel {
-    position: relative;
-    top: auto;
-    right: auto;
-    width: 100%;
-    max-height: none;
-    transform: none;
-    overflow: visible;
-    margin-top: 16px;
-  }
-
   .station-details-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .stations-map {
-    height: 480px;
-  }
-
   .stations-detail-gallery,
   .station-details-gallery {
     grid-template-columns: 1fr;
@@ -242,4 +276,15 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+html[data-theme="dark"] .stations-picker button {
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-color: var(--link-color);
+}
+
+html[data-theme="dark"] .stations-picker button.is-active {
+  background: var(--link-color);
+  color: #fff;
 }

@@ -7,8 +7,18 @@ import {
   STATIONS_MARKER_IMG,
 } from '../../services/api/stationsApi';
 import './Stations.css';
+import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+
+function markerNorthOffset(position) {
+  if (!position) return Number.POSITIVE_INFINITY;
+  if (position.top != null) return position.top;
+  if (position.bottom != null) return 1018 - position.bottom;
+  return Number.POSITIVE_INFINITY;
+}
 
 function Stations() {
+  const { t } = useLanguage();
   const [stations, setStations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeBranch, setActiveBranch] = useState(1);
@@ -45,6 +55,11 @@ function Stations() {
     [stations, activeBranch]
   );
 
+  const stationsNorthToSouth = useMemo(
+    () => [...stations].sort((a, b) => markerNorthOffset(a.position) - markerNorthOffset(b.position)),
+    [stations]
+  );
+
   useEffect(() => {
     if (detailPanelRef.current) {
       detailPanelRef.current.scrollTop = 0;
@@ -64,7 +79,9 @@ function Stations() {
       loadingType="content"
     >
       {!loading && stations.length === 0 && (
-        <p className="stations-empty">لا توجد محطات متاحة حالياً.</p>
+        stations.untranslated
+          ? <TranslationUnavailable />
+          : <p className="stations-empty">{t("لا توجد محطات متاحة حالياً.")}</p>
       )}
 
       {!loading && stations.length > 0 && (
@@ -73,6 +90,7 @@ function Stations() {
           style={{ backgroundImage: `url(${STATIONS_MAP_BG})` }}
         >
           <div className="stations-map">
+            <div className="stations-map-stage">
             <ul className="stations-markers">
               {stations.map((station) => {
                 if (!station.position) return null;
@@ -105,7 +123,23 @@ function Stations() {
                 );
               })}
             </ul>
+            </div>
           </div>
+
+          <ul className="stations-picker" aria-label={t("اختيار المحطة")}>
+            {stationsNorthToSouth.map((station) => (
+              <li key={station.id}>
+                <button
+                  type="button"
+                  className={activeStation?.id === station.id ? "is-active" : undefined}
+                  aria-pressed={activeStation?.id === station.id}
+                  onClick={() => setActiveBranch(station.branch)}
+                >
+                  {station.title}
+                </button>
+              </li>
+            ))}
+          </ul>
 
           {activeStation && (
             <aside ref={detailPanelRef} className="stations-detail-panel">
@@ -123,9 +157,11 @@ function Stations() {
                 </div>
               )}
 
-              <Link to={`/stations/${activeStation.id}`} className="stations-detail-link">
-                عرض تفاصيل المحطة
-              </Link>
+              {t("عرض تفاصيل المحطة") ? (
+                <Link to={`/stations/${activeStation.id}`} className="stations-detail-link">
+                  {t("عرض تفاصيل المحطة")}
+                </Link>
+              ) : null}
             </aside>
           )}
         </div>

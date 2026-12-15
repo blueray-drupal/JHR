@@ -3,6 +3,7 @@ import { useLocation, useParams } from "react-router-dom";
 import PageLayout from "../../layout/page_layout/PageLayout";
 import { parseDrupalSingleNode } from "../../utils/drupalParser";
 import { drupalBaseUrl } from "../../services/api/drupalUrl";
+import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
 import "../media_center/NewsDetails.css";
 
 function ProjectDetails() {
@@ -73,7 +74,8 @@ function ProjectDetails() {
             isLoading={loading}
             loadingType="detail"
         >
-            {project && (
+            {project?.untranslated && <TranslationUnavailable />}
+            {project && !project.untranslated && (
                 <div className="news-details">
                     {(project.field_date || project.created) && (
                         <span className="card-date" style={{ display: "block", marginBottom: 12 }}>

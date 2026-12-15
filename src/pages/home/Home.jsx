@@ -7,9 +7,22 @@ import LatestNews from './LatestNews';
 import Slider from './slider';
 import ExploreSection from './ExploreSection';
 import { fetchMediaCenterNews } from '../../services/api/mediaCenterApi';
+import { takeFormConfirmation } from '../../utils/formConfirmation';
+import './home.css';
 
 function Home() {
     const [news, setNews] = useState([]);
+    const [confirmation, setConfirmation] = useState(null);
+
+    useEffect(() => {
+        setConfirmation(takeFormConfirmation());
+    }, []);
+
+    useEffect(() => {
+        if (!confirmation) return undefined;
+        document.getElementById('home-form-confirmation')?.focus();
+        return undefined;
+    }, [confirmation]);
 
     useEffect(() => {
         const loadNews = async () => {
@@ -26,6 +39,20 @@ function Home() {
 
     return (
         <>
+            {confirmation && (
+                <div
+                    id="home-form-confirmation"
+                    className="home-form-confirmation"
+                    role="status"
+                    tabIndex={-1}
+                >
+                    <p className="home-form-confirmation-title">{confirmation.message}</p>
+                    {confirmation.detail ? <p>{confirmation.detail}</p> : null}
+                    {confirmation.reference ? (
+                        <p>{confirmation.referenceLabel}: {confirmation.reference}</p>
+                    ) : null}
+                </div>
+            )}
             <Slider />
             <NewsTicker newsItems={news} />
             <AboutHome />

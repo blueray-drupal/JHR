@@ -95,6 +95,74 @@ export const collectFields = (obj, acc = []) => {
   return acc;
 };
 
+const selectorName = (selector) => {
+  const match = String(selector).match(/name=["']([^"']+)["']/);
+  return match?.[1] || '';
+};
+
+const conditionMatches = (formData, name, expected) => {
+  if (!name || !expected || typeof expected !== 'object') return false;
+  const current = formData?.[name];
+  if (Object.prototype.hasOwnProperty.call(expected, 'value')) {
+    return String(current ?? '') === String(expected.value);
+  }
+  if (Object.prototype.hasOwnProperty.call(expected, 'checked')) {
+    return Boolean(current) === Boolean(expected.checked);
+  }
+  return false;
+};
+
+/** Drupal #states used by the live forms are empty. This still honors visible/required rules when present. */
+export const parseStates = (states) => {
+  if (!states || typeof states !== 'object') return [];
+  return Object.entries(states).map(([effect, condition]) => ({ effect, condition }));
+};
+
+export const fieldIsVisible = (field, formData) => {
+  const rules = field?.states || [];
+  for (const rule of rules) {
+    const condition = rule.condition;
+    if (!condition || typeof condition !== 'object' || Array.isArray(condition)) continue;
+    const checks = Object.entries(condition).map(([selector, expected]) => (
+      conditionMatches(formData, selectorName(selector), expected)
+    ));
+    if (checks.length === 0) continue;
+    const matched = checks.every(Boolean);
+    if (rule.effect === 'visible' && !matched) return false;
+    if ((rule.effect === 'invisible' || rule.effect === 'hidden') && matched) return false;
+  }
+  return true;
+};
+
+export const fieldIsRequired = (field, formData) => {
+  if (!fieldIsVisible(field, formData)) return false;
+  let required = Boolean(field.required);
+  for (const rule of field?.states || []) {
+    const condition = rule.condition;
+    if (!condition || typeof condition !== 'object' || Array.isArray(condition)) continue;
+    const matched = Object.entries(condition).every(([selector, expected]) => (
+      conditionMatches(formData, selectorName(selector), expected)
+    ));
+    if (!matched) continue;
+    if (rule.effect === 'required') required = true;
+    if (rule.effect === 'optional') required = false;
+  }
+  return required;
+};
+
+const inferFileConstraints = (description) => {
+  const text = description || '';
+  const extMatch = text.match(/الملفات المسموح بها:\s*([^.]+)/);
+  const extensions = extMatch
+    ? extMatch[1].split(/[\s,]+/).map((ext) => ext.trim().toLowerCase()).filter(Boolean)
+    : [];
+  const sizeMatch = text.match(/(\d+(?:\.\d+)?)\s*ميجا/);
+  return {
+    extensions,
+    maxFilesize: sizeMatch ? Number(sizeMatch[1]) : undefined,
+  };
+};
+
 export const parseOptions = (el) => {
   const raw = el['#options'];
   if (!raw || typeof raw !== 'object') return [];
@@ -153,23 +221,31 @@ export const buildFieldList = (rawSchema) => {
     byKey.set(key, { key, el, type });
   }
 
-  const fields = [...byKey.values()].map(({ key, el, type }) => ({
-    key,
-    type,
-    title:        normalizeDrupalText(el['#title']),
-    placeholder:  normalizeDrupalText(el['#placeholder']),
-    required:     Boolean(el['#required']),
-    requiredError:normalizeDrupalText(el['#required_error']),
-    description:  normalizeDrupalText(el['#description']),
-    options:      ['select', 'radios', 'checkboxes'].includes(type) ? parseOptions(el) : [],
-    defaultValue: el['#default_value'],
-    multiple:     Boolean(el['#multiple']),
-    fileAccept:   el['#file_extensions']
-      ? el['#file_extensions'].split(/[\s,]+/).map((ext) => `.${ext.trim()}`).filter((ext) => ext !== '.').join(',')
-      : undefined,
-    maxFilesize:  el['#max_filesize'] ? Number(el['#max_filesize']) : undefined, // megabytes
-    weight: Number(el['#weight'] ?? 0),
-  }));
+  const fields = [...byKey.values()].map(({ key, el, type }) => {
+    const description = normalizeDrupalText(el['#description']);
+    const inferred = type === 'file' ? inferFileConstraints(description) : { extensions: [], maxFilesize: undefined };
+    const listedExtensions = el['#file_extensions']
+      ? el['#file_extensions'].split(/[\s,]+/).map((ext) => ext.trim().toLowerCase()).filter(Boolean)
+      : inferred.extensions;
+    return {
+      key,
+      type,
+      title:        normalizeDrupalText(el['#title']),
+      placeholder:  normalizeDrupalText(el['#placeholder']),
+      required:     Boolean(el['#required']),
+      requiredError:normalizeDrupalText(el['#required_error']),
+      description,
+      options:      ['select', 'radios', 'checkboxes'].includes(type) ? parseOptions(el) : [],
+      defaultValue: el['#default_value'],
+      multiple:     Boolean(el['#multiple']),
+      states:       parseStates(el['#states']),
+      fileAccept:   listedExtensions.length
+        ? listedExtensions.map((ext) => `.${ext.replace(/^\./, '')}`).join(',')
+        : undefined,
+      maxFilesize:  el['#max_filesize'] ? Number(el['#max_filesize']) : inferred.maxFilesize,
+      weight: Number(el['#weight'] ?? 0),
+    };
+  });
 
   fields.sort((a, b) => a.weight - b.weight);
   return fields;

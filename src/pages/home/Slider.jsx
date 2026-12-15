@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { parseDrupalMultipleNodes, toPlainText } from '../../utils/drupalParser';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import { useLanguage } from '../../context/LanguageContext';
 
 import 'swiper/css';
 import 'swiper/css/navigation';
@@ -10,6 +11,7 @@ import './Home.css';
 
 import { Autoplay, Navigation } from 'swiper/modules';
 import { SliderHeroSkeleton } from '../../components/skeleton/PageSkeletons';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 const baseUrl = drupalBaseUrl;
 
@@ -53,17 +55,31 @@ const getSlideLink = (linkField) => {
 const getSlideLinkLabel = (linkField, href) => {
     const value = Array.isArray(linkField) ? linkField[0] : linkField;
     const title = String(value?.title || '').trim();
-    if (title) return title;
-    if (href === '/stations' || href?.includes('/stations')) {
-        return 'عرض جميع المحطات';
-    }
-    return 'اقرأ المزيد';
+    const generic = new Set(["اقرأ المزيد", "Read more", "المزيد", "عرض المزيد"]);
+    if (title && !generic.has(title)) return title;
+    const pathOnly = href.split('?')[0].split('#')[0];
+    const known = {
+        '/': 'الصفحة الرئيسية',
+        '/about': 'نبذة عن المؤسسة',
+        '/stations': 'عرض جميع المحطات',
+        '/news': 'أخبار المؤسسة',
+        '/contact-us': 'اتصل بنا',
+        '/tenders': 'العطاءات',
+        '/jobs': 'الوظائف',
+    };
+    if (known[pathOnly]) return known[pathOnly];
+    if (pathOnly.startsWith('/stations/')) return 'تفاصيل المحطة';
+    if (pathOnly.startsWith('/news/')) return 'تفاصيل الخبر';
+    return 'انتقل إلى الصفحة';
 };
 
 const isExternalLink = (href) =>
     /^https?:\/\//i.test(href) || href.startsWith('//') || href.startsWith('mailto:') || href.startsWith('tel:');
 
 export default function Slider() {
+    const { t } = useLanguage();
+    const prevRef = useRef(null);
+    const nextRef = useRef(null);
     const [sliderData, setSliderData] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -92,6 +108,15 @@ export default function Slider() {
         fetchData();
     }, []);
 
+    if (!loading && sliderData.length === 0) {
+        if (!sliderData.untranslated) return null;
+        return (
+            <div className="hero-slider-container">
+                <TranslationUnavailable />
+            </div>
+        );
+    }
+
     if (loading) {
         return (
             <div className="hero-slider-container">
@@ -103,7 +128,18 @@ export default function Slider() {
     return (
         <div className="hero-slider-container">
             <Swiper
-                navigation={true}
+                navigation={{
+                    prevEl: prevRef.current,
+                    nextEl: nextRef.current,
+                }}
+                onBeforeInit={(swiper) => {
+                    swiper.params.navigation.prevEl = prevRef.current;
+                    swiper.params.navigation.nextEl = nextRef.current;
+                }}
+                onAfterInit={(swiper) => {
+                    swiper.navigation?.prevEl?.setAttribute("aria-label", t("الشريحة السابقة"));
+                    swiper.navigation?.nextEl?.setAttribute("aria-label", t("الشريحة التالية"));
+                }}
                 modules={[Autoplay, Navigation]}
                 loop={sliderData.length > 1}
                 autoplay={{
@@ -155,11 +191,11 @@ export default function Slider() {
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                 >
-                                                    {linkLabel}
+                                                    {t(linkLabel)}
                                                 </a>
                                             ) : (
                                                 <Link to={href} className="slider-btn">
-                                                    {linkLabel}
+                                                    {t(linkLabel)}
                                                 </Link>
                                             )
                                         ) : null}
@@ -169,6 +205,18 @@ export default function Slider() {
                         </SwiperSlide>
                     );
                 })}
+                <button
+                    ref={prevRef}
+                    type="button"
+                    className="swiper-button-prev"
+                    aria-label={t("الشريحة السابقة")}
+                />
+                <button
+                    ref={nextRef}
+                    type="button"
+                    className="swiper-button-next"
+                    aria-label={t("الشريحة التالية")}
+                />
             </Swiper>
         </div>
     );

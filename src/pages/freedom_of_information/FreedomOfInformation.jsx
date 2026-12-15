@@ -1,6 +1,8 @@
-import React, { useLayoutEffect } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import PageLayout from "../../layout/page_layout/PageLayout";
 import DrupalWebform from "../../components/drupalWebForm/DrupalWebform";
+import RecaptchaWidget from "../../components/recaptcha/RecaptchaWidget";
+import { useLanguage } from "../../context/LanguageContext";
 import "./FreedomOfInformation.css";
 
 const FORM_MESSAGES = {
@@ -10,13 +12,18 @@ const FORM_MESSAGES = {
     successTitle: "تم الإرسال بنجاح",
     successText: "تم استلام طلبك للحصول على المعلومات، وسيتم الرد عليك وفق المدة القانونية.",
     errorTitle: "تعذر الإرسال",
-    errorGeneric: "حدث خطأ، يرجى المحاولة مرة أخرى.",
+    errorGeneric: "تعذر الإرسال. تحقق من الاتصال ثم أعد المحاولة.",
     submitting: "جاري الإرسال...",
     submitLabel: "إرسال",
     ok: "حسناً",
-    fieldRequired: (title) => `${title} مطلوب`,
-    invalidEmail: "يرجى إدخال بريد إلكتروني صحيح",
-    invalidUrl: "يرجى إدخال رابط صحيح",
+    fieldRequired: (title) => `أدخل ${title}`,
+    choiceRequired: (title) => `اختر ${title}`,
+    fileRequired: (title) => `اختر ملفاً في حقل ${title}`,
+    confirmRequired: (title) => `يجب تحديد ${title} قبل الإرسال`,
+    invalidEmail: (title) => `أدخل بريداً إلكترونياً صحيحاً في حقل ${title}`,
+    invalidPhone: (title) => `أدخل رقم هاتف صحيحاً في حقل ${title}، مثل 0791234567`,
+    invalidNationalId: (title) => `أدخل ${title} بأرقام فقط`,
+    invalidUrl: (title) => `أدخل رابطاً صحيحاً يبدأ بـ http في حقل ${title}`,
 };
 
 const FIELD_ROWS = [
@@ -48,12 +55,44 @@ const FOI_NOTICE_ITEMS = [
 ];
 
 function FreedomOfInformation() {
+    const { t, lang } = useLanguage();
+    const recaptchaRef = useRef(null);
+    const [captchaToken, setCaptchaToken] = useState("");
+    const [captchaError, setCaptchaError] = useState("");
+
     const breadcrumb = [
         { title: "الرئيسية", link: "/" },
         { title: "حق الحصول على معلومة", link: null },
     ];
 
-    const today = new Intl.DateTimeFormat("en-GB").format(new Date());
+    const today = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Amman",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+    }).format(new Date());
+
+    const handleCaptchaChange = (token) => {
+        setCaptchaToken(token || "");
+        if (token) setCaptchaError("");
+    };
+
+    const beforeSubmit = async () => {
+        if (!captchaToken) {
+            setCaptchaError("يرجى تأكيد أنك لست روبوتاً");
+            return false;
+        }
+
+        return true;
+    };
+
+    useEffect(() => {
+        if (!captchaError) return undefined;
+        const widget = document.getElementById("foi-recaptcha");
+        widget?.scrollIntoView({ behavior: "smooth", block: "center" });
+        widget?.focus();
+        return undefined;
+    }, [captchaError]);
 
     useLayoutEffect(() => {
         window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -61,12 +100,14 @@ function FreedomOfInformation() {
 
     return (
         <PageLayout pageTitle="حق الحصول على معلومة" breadcrumb={breadcrumb}>
-            <div id="foi-form-top" className="foi-form" dir="rtl">
+            <div id="foi-form-top" className="foi-form">
                 <div className="foi-card">
-                    <div className="foi-date-bar">
-                        <span className="foi-date-label">تاريخ تقديم الطلب</span>
-                        <span className="foi-date-value">{today}</span>
-                    </div>
+                    {t("تاريخ تقديم الطلب") ? (
+                        <div className="foi-date-bar">
+                            <span className="foi-date-label">{t("تاريخ تقديم الطلب")}</span>
+                            <span className="foi-date-value">{today}</span>
+                        </div>
+                    ) : null}
 
                     <DrupalWebform
                         webformId="right_to_access_information"
@@ -75,15 +116,33 @@ function FreedomOfInformation() {
                         fieldRows={FIELD_ROWS}
                         fieldOverrides={FIELD_OVERRIDES}
                         messages={FORM_MESSAGES}
+                        beforeSubmit={beforeSubmit}
+                        extraData={{ "g-recaptcha-response": captchaToken }}
+                        onSuccess={() => recaptchaRef.current?.reset()}
                         afterFields={{
                             additional_documents: (
-                                <div className="foi-notice" role="note">
-                                    <ul className="foi-notice-list">
-                                        {FOI_NOTICE_ITEMS.map((item) => (
-                                            <li key={item}>{item}</li>
-                                        ))}
-                                    </ul>
-                                </div>
+                                <>
+                                    {FOI_NOTICE_ITEMS.some((item) => t(item)) ? (
+                                        <div className="foi-notice" role="note">
+                                            <ul className="foi-notice-list">
+                                                {FOI_NOTICE_ITEMS.map((item) => {
+                                                    const text = t(item);
+                                                    return text ? <li key={item}>{text}</li> : null;
+                                                })}
+                                            </ul>
+                                        </div>
+                                    ) : null}
+                                    <RecaptchaWidget
+                                        ref={recaptchaRef}
+                                        hl={lang === "en" ? "en" : "ar"}
+                                        onChange={handleCaptchaChange}
+                                        describedBy={captchaError ? "foi-recaptcha-error" : undefined}
+                                        invalid={Boolean(captchaError)}
+                                    />
+                                    {captchaError ? (
+                                        <p id="foi-recaptcha-error" className="foi-recaptcha-error" role="alert">{t(captchaError)}</p>
+                                    ) : null}
+                                </>
                             ),
                         }}
                     />

@@ -4,6 +4,8 @@ import "./InfoCenter.css";
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import FileSize from '../../components/fileSize/FileSize';
+import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 const BUDGET_DATA = [
     {
@@ -51,6 +53,7 @@ const BUDGET_DATA = [
 ];
 
 function Budget() {
+    const { t } = useLanguage();
     const baseUrl = drupalBaseUrl;
     const [files, setFiles] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -112,6 +115,7 @@ function Budget() {
             loadingType="files"
         >
             <div className="info-center-container">
+                {files.untranslated && files.length === 0 && <TranslationUnavailable />}
 
                 <div className="documents-grid">
                     {files.map((item) => (
@@ -173,7 +177,7 @@ function Budget() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                <span>تحميل PDF</span>
+                                <span>{t("تحميل PDF")}</span>
                                 <svg
                                     width="16"
                                     height="16"

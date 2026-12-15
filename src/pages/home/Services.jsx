@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { fetchServices } from '../../services/api/servicesApi';
 import { ServicesHomeSkeleton } from '../../components/skeleton/PageSkeletons';
+import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 const stripHtml = (html) => {
     if (!html) return '';
@@ -8,6 +10,7 @@ const stripHtml = (html) => {
 };
 
 function Services() {
+    const { t, lang } = useLanguage();
     const [section, setSection] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -27,8 +30,20 @@ function Services() {
         fetchData();
     }, []);
 
-    const servicesItems = section?.files ?? [];
-    const sectionTitle = section?.title ?? 'خدماتنا';
+    const servicesItems = (section?.files ?? []).filter((service) => t(service.title) || t(stripHtml(service.body)));
+    const sectionTitle = t(section?.title) || t('خدماتنا');
+
+    if (!loading && servicesItems.length === 0) {
+        const missing = section?.untranslated || (lang === "en" && section?.files?.length > 0);
+        if (!missing) return null;
+        return (
+            <section className="services-home">
+                <div className="services-container">
+                    <TranslationUnavailable />
+                </div>
+            </section>
+        );
+    }
 
     if (loading) {
         return (
@@ -52,8 +67,10 @@ function Services() {
                                     <img src={service.image} alt={service.title} />
                                 )}
                             </div>
-                            <h3 className="service-card-title">{service.title}</h3>
-                            <p className="service-card-body">{stripHtml(service.body)}</p>
+                            <h3 className="service-card-title">{t(service.title)}</h3>
+                            {t(stripHtml(service.body)) ? (
+                                <p className="service-card-body">{t(stripHtml(service.body))}</p>
+                            ) : null}
                         </div>
                     ))}
                 </div>

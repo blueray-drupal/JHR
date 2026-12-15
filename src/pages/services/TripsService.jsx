@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import PageLayout from "../../layout/page_layout/PageLayout";
 import "./Services.css";
 import { fetchServices } from "../../services/api/servicesApi";
+import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
 
 function TripsService() {
     const breadcrumb = [
@@ -46,19 +47,24 @@ function TripsService() {
             loadingType="cards"
         >
             <div className="service-cards-list">
+                {section?.untranslated && <TranslationUnavailable />}
                 {section?.files?.map((item) => (
                     <div key={item.id} className="service-card">
-                        <div className="service-card-header">
-                            <h3>{item.title}</h3>
-                        </div>
+                        {item.title ? (
+                            <div className="service-card-header">
+                                <h3>{item.title}</h3>
+                            </div>
+                        ) : null}
                         <div className="service-card-body">
                             <div className="service-card-image-wrapper">
-                                <img src={item.image} alt={item.title} />
+                                <img src={item.image} alt={item.title || ""} />
                             </div>
-                            <p
-                                className="service-card-description"
-                                dangerouslySetInnerHTML={{ __html: item.body }}
-                            />
+                            {item.body ? (
+                                <div
+                                    className="service-card-description"
+                                    dangerouslySetInnerHTML={{ __html: item.body }}
+                                />
+                            ) : null}
                         </div>
                     </div>
                 ))}

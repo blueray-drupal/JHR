@@ -3,6 +3,7 @@ import PageLayout from "../../layout/page_layout/PageLayout";
 import Card from "../../components/card/Card";
 import Pagination from "../../components/pagination/Pagination";
 import { fetchMediaCenterByClassification } from "../../services/api/mediaCenterApi";
+import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
 import { excerptText } from "../../utils/drupalParser";
 
 const ITEMS_PER_PAGE = 8;
@@ -64,6 +65,7 @@ const Conferences = () => {
             loadingType="cards"
         >
             <div className="cards-list">
+                {items.untranslated && items.length === 0 && <TranslationUnavailable />}
                 {pageItems.map((item) => (
                     <Card
                         key={item.id}

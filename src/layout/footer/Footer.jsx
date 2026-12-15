@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { fetchFooterData, parseContactLine } from "../../services/api/footerApi";
+import { useLanguage } from "../../context/LanguageContext";
+import { defaultPolicyLinks, fetchFooterData, parseContactLine } from "../../services/api/footerApi";
 import "./footer.css";
 import facebookIcon from "../../../assets/facebook.svg";
 import instagramIcon from "../../../assets/insta.svg";
@@ -43,14 +44,23 @@ const defaultSocialIcons = [
 ];
 
 const copyrightMenu = {
-    policyLinksFallback:
-        "حقوق النشر - سياسة الخصوصية - شروط الاستخدام - إخلاء المسؤولية - سياسة سهولة التصفح - سياسة ملفات تعريف الارتباط - حقوق الملكية الفكرية",
     year: "جميع الحقوق محفوظة © 2026",
     organization: "مؤسسة الخط الحديدي الحجازي الأردني",
 };
 
+function isStaticFileHref(link) {
+    return /\.(pdf|docx?|xlsx?|pptx?|zip|rar|png|jpe?g|gif|webp|svg)(\?|#|$)/i.test(
+        String(link || "")
+    );
+}
+
 function isExternalHref(link) {
-    return /^https?:\/\//i.test(link) || link.startsWith("//") || link.startsWith("mailto:");
+    return (
+        /^https?:\/\//i.test(link) ||
+        link.startsWith("//") ||
+        link.startsWith("mailto:") ||
+        isStaticFileHref(link)
+    );
 }
 
 const NATIONAL_HUMAN_RIGHTS_PLAN_PDF =
@@ -81,6 +91,47 @@ function resolvePartnerLink(item) {
     }
 
     return link;
+}
+
+function looksLikeFileName(value) {
+    const text = decodeURIComponent(String(value || "")).replace(/\s+/g, " ").trim();
+    if (!text) return true;
+    if (/\.(png|jpe?g|gif|svg|webp)$/i.test(text)) return true;
+    if (/^(vector|link|icon(\s*\(\d+\))?|image|img|banner|logo)$/i.test(text)) return true;
+    if (/^icon\s*\(/i.test(text)) return true;
+    return false;
+}
+
+function nameFromImageFile(imageUrl) {
+    if (!imageUrl) return "";
+    const file = decodeURIComponent(String(imageUrl).split("/").pop() || "").replace(/\.[^.]+$/, "");
+    const wrapped = file.match(/^image\s*\((.+)\)$/i);
+    return (wrapped ? wrapped[1] : "").trim();
+}
+
+function socialLabel(item) {
+    const href = resolveSocialLink(item);
+    const haystack = `${href} ${item?.link || ""} ${item?.title || ""} ${item?.image || ""}`;
+    if (/facebook\.com/i.test(haystack)) return "فيسبوك";
+    if (/instagram\.com/i.test(haystack)) return "إنستغرام";
+    if (/youtube\.com|youtu\.be/i.test(haystack)) return "يوتيوب";
+    if (/twitter\.com|(?:^|\W)x\.com/i.test(haystack)) return "إكس";
+    if (/linkedin\.com/i.test(haystack)) return "لينكدإن";
+    if (/mawdoo3\.com/i.test(haystack)) return "موضوع";
+
+    const fromFile = nameFromImageFile(item?.image);
+    if (fromFile && !looksLikeFileName(fromFile)) return fromFile;
+    if (item?.title && !looksLikeFileName(item.title)) return item.title;
+    return "حساب التواصل";
+}
+
+function partnerLabel(item) {
+    const fromFile = nameFromImageFile(item?.image);
+    if (fromFile === "Invest Jordan") return "شعار استثمر في الأردن";
+    if (fromFile === "تواصل") return "منصة تواصل";
+    if (fromFile && !looksLikeFileName(fromFile)) return fromFile;
+    if (item?.title && !looksLikeFileName(item.title)) return item.title;
+    return "شعار جهة شريكة";
 }
 
 function resolveSocialLink(item) {
@@ -169,16 +220,17 @@ function FooterContactLine({ text }) {
 }
 
 function Footer() {
+    const { t, lang } = useLanguage();
     const [contactItems, setContactItems] = useState(defaultContactItems);
     const [importantLinks, setImportantLinks] = useState(defaultImportantLinks);
     const [partners, setPartners] = useState([]);
     const [socialIcons, setSocialIcons] = useState(defaultSocialIcons);
-    const [bottomLinks, setBottomLinks] = useState([]);
+    const [bottomLinks, setBottomLinks] = useState(defaultPolicyLinks);
 
     useEffect(() => {
         const loadFooterData = async () => {
             try {
-                const footerData = await fetchFooterData();
+                const footerData = await fetchFooterData(lang);
                 if (!footerData) return;
 
                 if (footerData.contactItems.length > 0) {
@@ -204,10 +256,10 @@ function Footer() {
         };
 
         loadFooterData();
-    }, []);
+    }, [lang]);
 
     return (
-        <footer className="footer" dir="rtl">
+        <footer className="footer">
 
             <div className="footer-top">
                 <div className="footer-container footer-top-container">
@@ -215,7 +267,7 @@ function Footer() {
                         {topFooterLinks.map((item) => (
                             <FooterTopMenuLink
                                 key={item.id}
-                                title={item.title}
+                                title={t(item.title)}
                                 link={item.link}
                             />
                         ))}
@@ -223,23 +275,32 @@ function Footer() {
 
                     <nav className="footer-social-menu">
                         <span className="footer-social-title">
-                            وسائل التواصل الاجتماعي
+                            {t("وسائل التواصل الاجتماعي")}
                         </span>
                         {socialIcons.map((item) => {
                             const href = resolveSocialLink(item);
+                            const label = t(socialLabel(item));
                             return (
                                 <a
                                     key={item.id}
                                     href={href}
                                     className="footer-social-link"
-                                    aria-label={item.title}
+                                    aria-label={label}
                                     target={href && href !== "#" ? "_blank" : undefined}
                                     rel={href && href !== "#" ? "noopener noreferrer" : undefined}
                                 >
-                                    <img src={item.image} alt={item.title} />
+                                    <img src={item.image} alt="" />
                                 </a>
                             );
                         })}
+                        <a href="/rss.xml" className="footer-social-link footer-rss-link">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="6.5" cy="17.5" r="2.6" fill="currentColor" />
+                                <path d="M4 4.8a15.2 15.2 0 0 1 15.2 15.2" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                                <path d="M4 11a9 9 0 0 1 9 9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                            </svg>
+                            <span className="footer-rss-label">{t("اشترك في أخبار المؤسسة عبر RSS")}</span>
+                        </a>
                     </nav>
                 </div>
             </div>
@@ -248,23 +309,30 @@ function Footer() {
                 <div className="footer-container footer-main-container">
 
                     <div className="footer-contact">
-                        {contactItems.map((item, index) => (
+                        {contactItems.map((item, index) => {
+                            const line = t(item.text);
+                            if (!line) return null;
+                            return (
                             <p
                                 key={item.id}
                                 className={index === contactItems.length - 1 ? "footer-working-hours" : undefined}
                             >
-                                <FooterContactLine text={item.text} />
+                                <FooterContactLine text={line} />
                             </p>
-                        ))}
+                            );
+                        })}
 
                         <Link to="/contact-us" className="footer-more-link">
-                            اقرأ المزيد
-                            <span>←</span>
+                            {t("اتصل بنا")}
+                            <span>{lang === "en" ? "→" : "←"}</span>
                         </Link>
                     </div>
 
                     <nav className="footer-important-links">
-                        {importantLinks.map((item) => (
+                        {importantLinks.map((item) => {
+                            const label = t(item.title);
+                            if (!label) return null;
+                            return (
                             item.link ? (
                                 <Link
                                     key={item.id}
@@ -272,25 +340,32 @@ function Footer() {
                                     className="footer-important-link"
                                 >
                                     <span className="footer-important-icon"></span>
-                                    <span>{item.title}</span>
+                                    <span>{label}</span>
                                 </Link>
                             ) : (
                                 <div key={item.id} className="footer-important-link">
                                     <span className="footer-important-icon"></span>
-                                    <span>{item.title}</span>
+                                    <span>{label}</span>
                                 </div>
                             )
-                        ))}
+                            );
+                        })}
                     </nav>
 
                     {partners.length > 0 && (
                         <div className="footer-partners">
                             {partners.map((item) => {
+                                const label = partnerLabel(item);
+
+                                if (!item.link && !item.image) {
+                                    return null;
+                                }
+
                                 if (!item.link) {
                                     return (
                                         <div key={item.id} className="footer-partner">
                                             {item.image && (
-                                                <img src={item.image} alt={item.title} />
+                                                <img src={item.image} alt={label} />
                                             )}
                                         </div>
                                     );
@@ -298,7 +373,7 @@ function Footer() {
 
                                 const href = resolvePartnerLink(item);
                                 const image = item.image ? (
-                                    <img src={item.image} alt={item.title} />
+                                    <img src={item.image} alt="" />
                                 ) : null;
 
                                 if (!isExternalHref(href)) {
@@ -307,6 +382,7 @@ function Footer() {
                                             key={item.id}
                                             to={href}
                                             className="footer-partner"
+                                            aria-label={label}
                                             onClick={() => {
                                                 if (href === "/freedom-of-information") {
                                                     window.scrollTo({
@@ -327,6 +403,7 @@ function Footer() {
                                         key={item.id}
                                         href={href}
                                         className="footer-partner"
+                                        aria-label={label}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >
@@ -340,26 +417,39 @@ function Footer() {
                 </div>
             </div>
 
+            <nav className="footer-file-apps" aria-label={t("برامج فتح الملفات")}>
+                <div className="footer-container footer-file-apps-inner">
+                    <p className="footer-file-apps-title">{t("برامج فتح الملفات")}</p>
+                    <a
+                        className="footer-file-apps-link"
+                        href="https://get.adobe.com/reader/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {t("تحميل قارئ PDF")}
+                    </a>
+                </div>
+            </nav>
+
             <div className="footer-bottom">
                 <div className="footer-container footer-bottom-container">
                     <div className="footer-copyright">
                         <p className="footer-policy-links">
-                            {bottomLinks.length > 0 ? (
-                                bottomLinks.map((item, index) => (
+                            {bottomLinks
+                                .map((item) => ({ ...item, label: t(item.title) }))
+                                .filter((item) => item.label && item.link)
+                                .map((item, index) => (
                                     <React.Fragment key={item.id}>
                                         {index > 0 && " - "}
-                                        <FooterPolicyLink title={item.title} link={item.link} />
+                                        <FooterPolicyLink title={item.label} link={item.link} />
                                     </React.Fragment>
-                                ))
-                            ) : (
-                                copyrightMenu.policyLinksFallback
-                            )}
+                                ))}
                         </p>
-                        <p>{copyrightMenu.year} - {copyrightMenu.organization}</p>
+                        <p>{t(copyrightMenu.year)} - {t(copyrightMenu.organization)}</p>
                     </div>
 
                     <div className="footer-developer">
-                        <span>{developerMenu.text}</span>
+                        <span>{t(developerMenu.text)}</span>
                         <a href={developerMenu.link}>{developerMenu.name}</a>
                     </div>
                 </div>

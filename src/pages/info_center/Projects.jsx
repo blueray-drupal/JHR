@@ -4,6 +4,8 @@ import "./InfoCenter.css";
 import { Link } from "react-router-dom";
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+import { useLanguage } from '../../context/LanguageContext';
 
 const ITEMS_PER_PAGE = 3;
 
@@ -14,6 +16,7 @@ const stripHtml = (htmlString) => {
 };
 
 function Projects() {
+    const { t, lang } = useLanguage();
     const [searchInput, setSearchInput] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("all");
@@ -105,15 +108,16 @@ function Projects() {
             loadingType="projects"
         >
             <div className="info-center-container projects-page">
+                {projects.untranslated && projects.length === 0 && <TranslationUnavailable />}
 
                 <div className="filter-controls-row">
                     <p className="filter-instruction">
-                        للاطلاع على مشاريع المؤسسة، يرجى اختيار التصنيف
+                        {t("للاطلاع على مشاريع المؤسسة، يرجى اختيار التصنيف")}
                     </p>
 
                     <form className="search-form" onSubmit={handleSearchSubmit}>
                         <label htmlFor="project-search" className="search-label">
-                            اسم المشروع
+                            {t("اسم المشروع")}
                         </label>
                         <input
                             id="project-search"
@@ -123,7 +127,7 @@ function Projects() {
                             onChange={(e) => setSearchInput(e.target.value)}
                         />
                         <button type="submit" className="search-btn">
-                            بحث
+                            {t("بحث")}
                         </button>
                     </form>
                 </div>
@@ -156,7 +160,7 @@ function Projects() {
                                             className="item-action-link"
                                             state={project}
                                         >
-                                            عرض المزيد
+                                            {t("عرض المزيد")}
                                             <svg
                                                 xmlns="http://www.w3.org/2000/svg"
                                                 width="6"
@@ -179,7 +183,7 @@ function Projects() {
                             );
                         })
                     ) : !isLoading ? (
-                        <div className="no-results">لا توجد نتائج مطابقة لبحثك</div>
+                        <div className="no-results">{t("لا توجد نتائج مطابقة لبحثك")}</div>
                     ) : null}
                 </div>
 
@@ -190,27 +194,34 @@ function Projects() {
                         </span>
                         <div className="pagination-controls">
                             <button
+                                type="button"
                                 className="page-nav-btn"
                                 onClick={() => handlePageChange(currentPage - 1)}
                                 disabled={currentPage === 1}
+                                aria-label={t("الصفحة السابقة")}
                             >
-                                &lsaquo;
+                                <span aria-hidden="true">&lsaquo;</span>
                             </button>
                             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                                 <button
                                     key={page}
+                                    type="button"
                                     className={`page-num-btn ${page === currentPage ? "active" : ""}`}
                                     onClick={() => handlePageChange(page)}
+                                    aria-label={lang === "en" ? `Page ${page}` : `صفحة ${page}`}
+                                    aria-current={page === currentPage ? "page" : undefined}
                                 >
                                     {page}
                                 </button>
                             ))}
                             <button
+                                type="button"
                                 className="page-nav-btn"
                                 onClick={() => handlePageChange(currentPage + 1)}
                                 disabled={currentPage === totalPages}
+                                aria-label={t("الصفحة التالية")}
                             >
-                                &rsaquo;
+                                <span aria-hidden="true">&rsaquo;</span>
                             </button>
                         </div>
                     </div>

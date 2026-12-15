@@ -76,7 +76,7 @@
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s;color: #FFF;
-    text-align: right;
+    text-align: start;
     font-family: Cairo;
     font-size: 14px;
     font-style: normal;
@@ -172,7 +172,7 @@
 .info-item-date,
 .info-item-description {
     color: #000;
-    text-align: right;
+    text-align: start;
     font-family: Cairo, sans-serif;
     font-size: 14px;
     font-style: normal;
@@ -186,7 +186,7 @@
 
 .item-action-link {
     color: #293133 !important;
-    text-align: right;
+    text-align: start;
     font-family: Cairo, sans-serif;
     font-size: 14px;
     font-style: normal;
@@ -460,7 +460,7 @@
 .reports-table {
     width: 100%;
     border-collapse: collapse;
-    text-align: right;
+    text-align: start;
 }
 
 .reports-table th {
@@ -691,7 +691,7 @@
     font-weight: 600;
     line-height: 1.6;
     margin: 0 0 8px 0;
-    text-align: right;
+    text-align: start;
 }
 
 .agreement-country {
@@ -748,7 +748,7 @@
 .info-item-country {
     margin: 0;
     color: #000;
-    text-align: right;
+    text-align: start;
     font-family: Cairo, sans-serif;
     font-size: 14px;
     font-style: normal;
@@ -765,6 +765,45 @@
 .nav-arrow-btn {
     color: #0b6285;
     font-size: 10px;
+}
+
+[data-theme="dark"] .info-center-header .section-title,
+[data-theme="dark"] .projects-page .item-action-link,
+[data-theme="dark"] .item-action-link,
+[data-theme="dark"] .nav-arrow-btn {
+    color: var(--link-color) !important;
+}
+
+[data-theme="dark"] .info-item-title,
+[data-theme="dark"] .info-item-date,
+[data-theme="dark"] .info-item-description,
+[data-theme="dark"] .filter-instruction,
+[data-theme="dark"] .search-label,
+[data-theme="dark"] .file-title,
+[data-theme="dark"] .file-subtitle,
+[data-theme="dark"] .reports-table th,
+[data-theme="dark"] .reports-table td,
+[data-theme="dark"] .no-results,
+[data-theme="dark"] .agreement-title,
+[data-theme="dark"] .agreement-country {
+    color: var(--text-color) !important;
+}
+
+[data-theme="dark"] .reports-table tbody .col-size,
+[data-theme="dark"] .main-content .col-size {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .projects-page .info-item-card,
+[data-theme="dark"] .projects-page .info-item-content,
+[data-theme="dark"] .reports-table tbody tr:nth-child(even),
+[data-theme="dark"] .reports-table tbody tr:nth-child(odd) {
+    background-color: var(--content-bg);
+}
+
+[data-theme="dark"] .projects-page .info-item-media,
+[data-theme="dark"] .info-item-media {
+    background: var(--card-bg);
 }
 
 .nav-arrow-btn:disabled {

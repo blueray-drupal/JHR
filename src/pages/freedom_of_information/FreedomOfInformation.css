@@ -111,7 +111,7 @@
     font-size: 14px;
     font-weight: 700;
     color: var(--foi-label);
-    text-align: right;
+    text-align: start;
 }
 
 .foi-webform .dwf-fieldset {
@@ -122,20 +122,20 @@
 }
 
 .foi-webform .dwf-required {
-    font-size: 0;
-    line-height: 0;
-}
-
-.foi-webform .dwf-required::before {
-    content: "حقل إجباري";
-    font-size: 12px;
-    font-weight: 600;
     color: var(--foi-red);
-    line-height: 1.4;
+    font-size: inherit;
+    line-height: inherit;
 }
 
-.foi-webform .dwf-description {
-    display: none;
+.foi-webform .dwf-required::before,
+.foi-webform .dwf-checkbox-label--single .dwf-required::before {
+    content: none;
+}
+
+.foi-webform .dwf-example,
+.foi-webform .dwf-required-note {
+    color: var(--foi-text, #1f2933);
+    font-size: 14px;
 }
 
 /* ─── Inputs ─────────────────────────────────────────────────────────────── */
@@ -151,7 +151,7 @@
     font-family: inherit;
     font-size: 13px;
     color: var(--foi-text);
-    text-align: right;
+    text-align: start;
     direction: rtl;
     outline: none;
     box-shadow: none;
@@ -172,7 +172,7 @@
 .foi-webform .dwf-input::placeholder,
 .foi-webform .dwf-textarea::placeholder {
     color: var(--foi-muted);
-    text-align: right;
+    text-align: start;
     direction: rtl;
 }
 
@@ -190,7 +190,7 @@
 .foi-webform input[type="tel"],
 .foi-webform input[type="email"] {
     direction: rtl;
-    text-align: right;
+    text-align: start;
 }
 
 /* ─── Radios ─────────────────────────────────────────────────────────────── */
@@ -304,8 +304,8 @@
     cursor: pointer;
 }
 
-.foi-webform .dwf-checkbox-label--single .dwf-required::before {
-    margin-inline-start: 6px;
+.foi-webform .dwf-checkbox-label--single .dwf-required {
+    color: var(--foi-red);
 }
 
 /* ─── Errors / actions ───────────────────────────────────────────────────── */
@@ -341,7 +341,7 @@
     font-weight: 500;
     line-height: 1.85;
     color: #5a5340;
-    text-align: right;
+    text-align: start;
 }
 
 .foi-form .foi-notice-list li::before,
@@ -353,6 +353,18 @@
     width: 7px;
     height: 7px;
     background: #c6a84d;
+}
+
+.foi-recaptcha {
+    margin-top: 16px;
+    min-height: 78px;
+}
+
+.foi-recaptcha-error {
+    margin: 8px 0 0;
+    color: var(--foi-red);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .foi-webform .dwf-actions {
@@ -398,6 +410,11 @@
 
 [data-theme="dark"] .foi-webform .dwf-file-label {
     background: var(--card-bg);
+}
+
+[data-theme="dark"] .foi-form .foi-notice-list li,
+[data-theme="dark"] .main-content .foi-notice-list li {
+    color: #3d3424;
 }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */

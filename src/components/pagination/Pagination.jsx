@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useLanguage } from "../../context/LanguageContext";
 import "./pagination.css";
 
 const getVisiblePages = (current, total, maxVisible = 5) => {
@@ -20,6 +21,7 @@ export default function Pagination({
     onPageChange,
     totalItems = 0,
 }) {
+    const { t, lang } = useLanguage();
     const pages = useMemo(
         () => getVisiblePages(currentPage, totalPages),
         [currentPage, totalPages]
@@ -30,7 +32,9 @@ export default function Pagination({
     return (
         <div className="pagination-container">
             <span className="pagination-info">
-                صفحة {currentPage} من {totalPages}
+                {lang === "en"
+                    ? `Page ${currentPage} of ${totalPages}`
+                    : `صفحة ${currentPage} من ${totalPages}`}
                 {totalItems > 0 ? ` (${totalItems})` : ""}
             </span>
             <div className="pagination-controls">
@@ -39,9 +43,9 @@ export default function Pagination({
                     className="page-nav-btn"
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage === 1}
-                    aria-label="الصفحة السابقة"
+                    aria-label={t("الصفحة السابقة")}
                 >
-                    &lsaquo;
+                    <span aria-hidden="true">&lsaquo;</span>
                 </button>
 
                 {pages[0] > 1 && (
@@ -50,6 +54,8 @@ export default function Pagination({
                             type="button"
                             className="page-num-btn"
                             onClick={() => onPageChange(1)}
+                            aria-label={lang === "en" ? "Page 1" : "صفحة 1"}
+                            aria-current={currentPage === 1 ? "page" : undefined}
                         >
                             1
                         </button>
@@ -63,6 +69,8 @@ export default function Pagination({
                         type="button"
                         className={`page-num-btn ${page === currentPage ? "active" : ""}`}
                         onClick={() => onPageChange(page)}
+                        aria-label={lang === "en" ? `Page ${page}` : `صفحة ${page}`}
+                        aria-current={page === currentPage ? "page" : undefined}
                     >
                         {page}
                     </button>
@@ -77,6 +85,8 @@ export default function Pagination({
                             type="button"
                             className="page-num-btn"
                             onClick={() => onPageChange(totalPages)}
+                            aria-label={lang === "en" ? `Page ${totalPages}` : `صفحة ${totalPages}`}
+                            aria-current={currentPage === totalPages ? "page" : undefined}
                         >
                             {totalPages}
                         </button>
@@ -88,9 +98,9 @@ export default function Pagination({
                     className="page-nav-btn"
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    aria-label="الصفحة التالية"
+                    aria-label={t("الصفحة التالية")}
                 >
-                    &rsaquo;
+                    <span aria-hidden="true">&rsaquo;</span>
                 </button>
             </div>
         </div>

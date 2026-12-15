@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" shape-rendering="crispEdges">
+  <g transform="translate(59 10) scale(1.14) translate(-59 -10)">
+    <path fill="#ffffff" d="M52 10 H66 V52 H80 V66 H92 V82 H70 V96 L36 108 L22 94 L32 86 V70 L18 78 L10 64 L32 50 V40 L52 52 Z"/>
+  </g>
+  <path fill="#000000" d="M52 10 H66 V52 H80 V66 H92 V82 H70 V96 L36 108 L22 94 L32 86 V70 L18 78 L10 64 L32 50 V40 L52 52 Z"/>
+</svg>

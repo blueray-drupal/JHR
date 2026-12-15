@@ -3,10 +3,13 @@ import PageLayout from "../../layout/page_layout/PageLayout";
 import "./InfoCenter.css";
 import { parseDrupalMultipleNodes } from "../../utils/drupalParser";
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+import { useLanguage } from "../../context/LanguageContext";
 
 const ITEMS_PER_PAGE = 4;
 
 function Agreements() {
+    const { t, lang } = useLanguage();
     const [searchInput, setSearchInput] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
@@ -98,23 +101,24 @@ function Agreements() {
             loadingType="projects"
         >
             <div className="info-center-container">
+                {files.untranslated && files.length === 0 && <TranslationUnavailable />}
 
                 {/* نموذج البحث */}
                 <div className="filter-controls-row">
                     <form className="search-form" onSubmit={handleSearchSubmit}>
                         <label htmlFor="agreement-search" className="search-label">
-                            الدولة
+                            {t("الدولة")}
                         </label>
                         <input
                             id="agreement-search"
                             type="text"
                             className="search-input"
-                            placeholder="ابحث عن دولة أو اتفاقية..."
+                            placeholder={t("ابحث عن دولة أو اتفاقية...")}
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
                         />
                         <button type="submit" className="search-btn">
-                            بحث
+                            {t("بحث")}
                         </button>
                     </form>
                 </div>
@@ -154,14 +158,14 @@ function Agreements() {
                                                 className="item-action-link"
                                                 download
                                             >
-                                                عرض وتحميل
+                                                {t("عرض وتحميل")}
                                             </a>
                                         ) : (
                                             <a
                                                 href={`/info-center/agreements/${item.id}`}
                                                 className="item-action-link"
                                             >
-                                                عرض وتحميل
+                                                {t("عرض وتحميل")}
                                             </a>
                                         )}
                                     </div>
@@ -171,7 +175,7 @@ function Agreements() {
                             );
                         })
                     ) : !loading ? (
-                        <div className="no-results">لا توجد نتائج مطابقة لبحثك</div>
+                        <div className="no-results">{t("لا توجد نتائج مطابقة لبحثك")}</div>
                     ) : null}
                 </div>
 
@@ -183,27 +187,34 @@ function Agreements() {
                         </span>
                         <div className="pagination-controls">
                             <button
+                                type="button"
                                 className="page-nav-btn"
                                 onClick={() => handlePageChange(currentPage - 1)}
                                 disabled={currentPage === 1}
+                                aria-label={t("الصفحة السابقة")}
                             >
-                                &lsaquo;
+                                <span aria-hidden="true">&lsaquo;</span>
                             </button>
                             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                                 <button
                                     key={page}
+                                    type="button"
                                     className={`page-num-btn ${page === currentPage ? "active" : ""}`}
                                     onClick={() => handlePageChange(page)}
+                                    aria-label={lang === "en" ? `Page ${page}` : `صفحة ${page}`}
+                                    aria-current={page === currentPage ? "page" : undefined}
                                 >
                                     {page}
                                 </button>
                             ))}
                             <button
+                                type="button"
                                 className="page-nav-btn"
                                 onClick={() => handlePageChange(currentPage + 1)}
                                 disabled={currentPage === totalPages}
+                                aria-label={t("الصفحة التالية")}
                             >
-                                &rsaquo;
+                                <span aria-hidden="true">&rsaquo;</span>
                             </button>
                         </div>
                     </div>

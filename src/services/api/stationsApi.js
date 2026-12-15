@@ -1,17 +1,18 @@
 import { apiBaseUrl, drupalPublicUrl, fetchAllDrupal, toApiUrl } from './drupalUrl';
+import { cleanContentTitle, siteContentLang, visibleForSite } from '../../utils/contentLanguage';
 
 /** Marker positions from theme/css/inner.css (#block-quicktabsalmhtat) */
 export const STATION_MARKER_POSITIONS = {
-  1: { top: 325, left: 226 },
-  2: { top: 383, left: 217 },
-  3: { top: 351, left: 215 },
-  4: { top: 413, left: 218 },
-  5: { top: 362, left: 213 },
-  6: { top: 287, left: 262 },
-  7: { top: 232, left: 276 },
-  8: { top: 271, left: 272 },
-  9: { top: 497, left: 248 },
-  10: { bottom: 222, left: 178 },
+  1: { top: 310, left: 237 },
+  2: { top: 370, left: 229 },
+  3: { top: 324, left: 230 },
+  4: { top: 400, left: 229 },
+  5: { top: 342, left: 225 },
+  6: { top: 300, left: 258 },
+  7: { top: 211, left: 289 },
+  8: { top: 265, left: 275 },
+  9: { top: 491, left: 261 },
+  10: { bottom: 214, left: 187 },
 };
 
 export const STATIONS_MAP_BG = '/stations/maaap2.png';
@@ -50,7 +51,7 @@ const mapStation = (node, included = []) => {
 
   return {
     id: node.id,
-    title: attrs.title || '',
+    title: cleanContentTitle(attrs.title || ''),
     body: attrs.body?.processed || attrs.body?.value || '',
     branch: Number.isFinite(branch) ? branch : null,
     images,
@@ -68,10 +69,17 @@ export async function fetchStations() {
   );
   const included = payload.included || [];
 
-  return (payload.data || [])
+  const stations = (payload.data || [])
     .map((node) => mapStation(node, included))
-    .filter((station) => station.branch >= 1 && station.branch <= 10)
+    .filter((station) => station.branch >= 1 && station.branch <= 10);
+  const visible = stations
+    .filter((station) => visibleForSite(station.title))
     .sort((a, b) => a.branch - b.branch);
+  Object.defineProperty(visible, "untranslated", {
+    value: siteContentLang() === "en" && stations.length > 0 && visible.length === 0,
+    enumerable: false,
+  });
+  return visible;
 }
 
 /**
@@ -93,7 +101,9 @@ export async function fetchStationById(uuid) {
   const payload = await response.json();
   if (!payload?.data) return null;
 
-  return mapStation(payload.data, payload.included || []);
+  const station = mapStation(payload.data, payload.included || []);
+  if (visibleForSite(station.title)) return station;
+  return siteContentLang() === "en" ? { untranslated: true } : null;
 }
 
 export { apiBaseUrl };

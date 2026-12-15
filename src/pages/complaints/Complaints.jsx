@@ -3,6 +3,7 @@ import PageLayout from "../../layout/page_layout/PageLayout";
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import "./Complaints.css";
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 const APP_STORE_URL =
     "https://apps.apple.com/jo/app/%D8%A8%D8%AE%D8%AF%D9%85%D8%AA%D9%83%D9%85/id1272633075";
@@ -64,8 +65,13 @@ function Complaints() {
                 const data = await response.json()
                 const allSections = parseDrupalMultipleNodes(data, baseUrl)
 
-                setMainSection(allSections.find(s => s.field_position_link === "main"));
-                setBottomSection(allSections.find(s => s.field_position_link === "bottom"));
+                if (allSections.untranslated) {
+                    setMainSection({ untranslated: true });
+                    setBottomSection(null);
+                } else {
+                    setMainSection(allSections.find(s => s.field_position_link === "main"));
+                    setBottomSection(allSections.find(s => s.field_position_link === "bottom"));
+                }
 
             }
             catch (error) {
@@ -97,6 +103,7 @@ function Complaints() {
             loadingType="content"
         >
             <div className="complaints-container">
+                {mainSection?.untranslated && <TranslationUnavailable />}
                 {mainItem && (
                     <div className="complaint-card main-platform-card">
                         <div className="platform-body">

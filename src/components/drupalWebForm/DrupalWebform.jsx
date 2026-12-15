@@ -32,15 +32,51 @@
  *   />
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import TranslationUnavailable from '../translation/TranslationUnavailable';
+import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { fetchWebformElements, submitWebform, submitWebformWithFile } from '../../services/api/drupalWebformApi';
-import { buildFieldList } from '../../utils/webformSchema';
+import { buildFieldList, fieldIsRequired, fieldIsVisible } from '../../utils/webformSchema';
+import { saveFormConfirmation } from '../../utils/formConfirmation';
+import {
+  isNationalIdField,
+  isValidNationalId,
+  isValidPhone,
+  sanitizeNationalId,
+  sanitizePhone,
+} from '../../utils/formInput';
+import { useLanguage } from '../../context/LanguageContext';
+import { hasEnglishEntry } from '../../i18n/dictionary';
+import { containsArabic } from '../../utils/contentLanguage';
 import './DrupalWebform.css';
 
-// ─── Initial Values ───────────────────────────────────────────────────────────
+const PHONE_EXAMPLE = 'مثال: 0791234567';
+const SUCCESS_MESSAGE = 'تم الإرسال بنجاح';
 
-const getInitialValue = (type, defaultValue, multiple = false) => {
+const BIRTH_DATE = /ميلاد|تاريخ\s*الولادة|birth|dob/i;
+const SUBMISSION_DATE = /تاريخ\s*(تقديم|تعبئة)|تاريخ\s*الطلب|تاريخ\s*الإرسال|submission|application_date|request_date/i;
+const TODAY_TOKEN = /\[current-date|\[date:|today|now/i;
+
+export const jordanTodayISO = (date = new Date()) => new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Amman',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).format(date);
+
+const isBirthDateField = (field) => BIRTH_DATE.test(`${field.key} ${field.title || ''}`);
+const isSubmissionDateField = (field) => (
+  !isBirthDateField(field) && SUBMISSION_DATE.test(`${field.key} ${field.title || ''}`)
+);
+const isPhoneField = (field) => {
+  if (field.type !== 'tel') return false;
+  return /phone|هاتف|خلوي|tel/i.test(`${field.key} ${field.title || ''}`)
+    && !/fax|فاكس/i.test(`${field.key} ${field.title || ''}`);
+};
+
+const getInitialValue = (field) => {
+  const { type, defaultValue, multiple = false } = field;
   if (type === 'file') return multiple ? [] : null;
   if (type === 'checkbox') return Boolean(defaultValue);
   if (type === 'checkboxes') {
@@ -50,16 +86,28 @@ const getInitialValue = (type, defaultValue, multiple = false) => {
     }
     return [];
   }
-  if (defaultValue !== undefined && defaultValue !== null) return String(defaultValue);
+
+  const token = typeof defaultValue === 'string' ? defaultValue.trim() : '';
+  const todayToken = TODAY_TOKEN.test(token);
+  if (type === 'date' || type === 'datetime') {
+    if (isBirthDateField(field)) {
+      return todayToken || token === '' ? '' : token.slice(0, type === 'date' ? 10 : 16);
+    }
+    if (todayToken || (isSubmissionDateField(field) && !token)) {
+      const today = jordanTodayISO();
+      return type === 'datetime' ? `${today}T00:00` : today;
+    }
+  }
+
+  if (defaultValue !== undefined && defaultValue !== null && defaultValue !== false && token !== '') {
+    return String(defaultValue);
+  }
   return '';
 };
 
 const getInitialFormData = (fields) =>
   Object.fromEntries(
-    fields.map(({ key, type, defaultValue, multiple }) => [
-      key,
-      getInitialValue(type, defaultValue, multiple),
-    ])
+    fields.map((field) => [field.key, getInitialValue(field)])
   );
 
 // ─── Field Ordering & Layout ──────────────────────────────────────────────────
@@ -165,24 +213,65 @@ const buildPayload = (fields, formData, submitKeyMap = {}) => {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const cleanTitle = (title) => String(title || "هذا الحقل").replace(/\*/g, "").replace(/\s+/g, " ").trim();
+
+const messageText = (message, title) => (
+  typeof message === "function" ? message(cleanTitle(title)) : message
+);
+
+const focusFirstInvalid = (validationErrors) => {
+  const firstKey = Object.keys(validationErrors)[0];
+  if (!firstKey) return;
+
+  window.requestAnimationFrame(() => {
+    const byId = document.getElementById(firstKey);
+    const group = document.getElementById(`${firstKey}-group`);
+    const target = byId || group?.querySelector("input, select, textarea") || group;
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.focus({ preventScroll: true });
+  });
+};
+
 const validateForm = (fields, formData, excludeSet, messages) => {
   const errors = {};
 
-  for (const { key, type, title, required, requiredError } of fields) {
+  for (const field of fields) {
+    const { key, type, title, requiredError } = field;
     if (excludeSet?.has(key)) continue;
     if (type === 'hidden') continue;
+    if (!fieldIsVisible(field, formData)) continue;
+    const required = fieldIsRequired(field, formData);
 
     const customMsg = requiredError || null;
-    const reqMsg    = customMsg ?? messages.fieldRequired(title);
+    const reqMsg = customMsg ?? (
+      type === "file"
+        ? messageText(messages.fileRequired, title)
+        : (type === "radios" || type === "select" || type === "checkboxes")
+          ? messageText(messages.choiceRequired, title)
+          : type === "checkbox"
+            ? messageText(messages.confirmRequired, title)
+            : messageText(messages.fieldRequired, title)
+    );
 
     if (type === 'file') {
-      if (required) {
-        const files = Array.isArray(formData[key])
-          ? formData[key]
-          : formData[key] instanceof File
-            ? [formData[key]]
-            : [];
-        if (files.length === 0) errors[key] = reqMsg;
+      const files = Array.isArray(formData[key])
+        ? formData[key]
+        : formData[key] instanceof File
+          ? [formData[key]]
+          : [];
+      if (required && files.length === 0) errors[key] = reqMsg;
+      else if (files.length > 0) {
+        if (field.maxFilesize && files.some((file) => file.size > field.maxFilesize * 1024 * 1024)) {
+          errors[key] = messages.fileTooLarge(cleanTitle(title), field.maxFilesize);
+        } else if (field.fileAccept) {
+          const allowed = field.fileAccept.split(',').map((ext) => ext.replace(/^\./, '').toLowerCase()).filter(Boolean);
+          const invalid = files.some((file) => {
+            const ext = file.name.split('.').pop()?.toLowerCase() || '';
+            return !allowed.includes(ext);
+          });
+          if (invalid) errors[key] = messages.fileType(cleanTitle(title), allowed.join('، '));
+        }
       }
       continue;
     }
@@ -204,13 +293,23 @@ const validateForm = (fields, formData, excludeSet, messages) => {
     if (required && !value) { errors[key] = reqMsg; continue; }
 
     if (type === 'email' && value && !EMAIL_RE.test(value)) {
-      errors[key] = customMsg ?? messages.invalidEmail;
+      errors[key] = customMsg ?? messageText(messages.invalidEmail, title);
+      continue;
+    }
+
+    if (isNationalIdField(field) && value && !isValidNationalId(sanitizeNationalId(value))) {
+      errors[key] = customMsg ?? messageText(messages.invalidNationalId, title);
+      continue;
+    }
+
+    if ((type === 'tel' || type === 'phone' || isPhoneField(field)) && value && !isValidPhone(value)) {
+      errors[key] = customMsg ?? messageText(messages.invalidPhone, title);
       continue;
     }
 
     if (type === 'url' && value) {
       try { new URL(value); } catch {
-        errors[key] = customMsg ?? messages.invalidUrl;
+        errors[key] = customMsg ?? messageText(messages.invalidUrl, title);
       }
     }
   }
@@ -226,14 +325,29 @@ const DEFAULT_MESSAGES = {
   empty:         'This form has no fields.',
   successTitle:  'Submitted successfully',
   successText:   'Thank you. We will be in touch soon.',
-  errorTitle:    'Submission failed',
-  errorGeneric:  'An error occurred. Please try again.',
+  errorTitle:    'تعذر الإرسال',
+  errorGeneric:  'تعذر الإرسال. تحقق من الاتصال ثم أعد المحاولة.',
   submitting:    'Submitting…',
   submitLabel:   'Submit',
   ok:            'OK',
-  fieldRequired: (title) => `${title} is required`,
-  invalidEmail:  'Please enter a valid email address',
-  invalidUrl:    'Please enter a valid URL',
+  fieldRequired: (title) => `أدخل ${title}`,
+  choiceRequired: (title) => `اختر ${title}`,
+  fileRequired: (title) => `اختر ملفاً في حقل ${title}`,
+  confirmRequired: (title) => `يجب تحديد ${title} قبل الإرسال`,
+  invalidEmail: (title) => `أدخل بريداً إلكترونياً صحيحاً في حقل ${title}`,
+  invalidPhone: (title) => `أدخل رقم هاتف صحيحاً في حقل ${title}، مثل 0791234567`,
+  invalidNationalId: (title) => `أدخل ${title} بأرقام فقط`,
+  invalidUrl: (title) => `أدخل رابطاً صحيحاً يبدأ بـ http في حقل ${title}`,
+  fileTooLarge: (title, max) => `حجم الملف في حقل ${title} يجب ألا يتجاوز ${max} ميجابايت`,
+  fileType: (title, types) => `نوع الملف في حقل ${title} يجب أن يكون ${types}`,
+  requiredNote: 'الحقول المميزة بنجمة (*) إلزامية',
+  requiredMark: 'إلزامي',
+  phoneExample: PHONE_EXAMPLE,
+  successMessage: SUCCESS_MESSAGE,
+  referenceLabel: 'رقم المرجع',
+  confirmTitle: 'هل أنت متأكد من إرسال النموذج؟',
+  confirmSend: 'تأكيد الإرسال',
+  cancelLabel: 'إلغاء',
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -255,6 +369,7 @@ const DEFAULT_MESSAGES = {
  * @param {React.ReactNode} [beforeActions] - Optional content rendered after fields, before submit
  * @param {React.ReactNode} [submitIcon] - Optional icon rendered inside submit button
  * @param {object}   [swalProps]     - Extra SweetAlert2 options merged into every Swal.fire() call
+ * @param {Function} [beforeSubmit]  - Return false to cancel submit after field validation
  * @param {Function} [onSuccess]     - Called with Drupal response after success
  * @param {Function} [onError]       - Called with Error object on submission failure
  */
@@ -274,9 +389,13 @@ const DrupalWebform = ({
   beforeActions,
   submitIcon,
   swalProps,
+  beforeSubmit,
   onSuccess,
   onError,
 }) => {
+  const { t, lang } = useLanguage();
+  const navigate = useNavigate();
+  const submitButtonRef = useRef(null);
   const messages = useMemo(
     () => ({ ...DEFAULT_MESSAGES, ...messagesProp }),
     [messagesProp]
@@ -315,7 +434,7 @@ const DrupalWebform = ({
         if (!cancelled) {
           const msg = err.message || messages.loadError;
           setLoadError(msg);
-          Swal.fire({ icon: 'error', title: messages.errorTitle, text: msg, confirmButtonText: messages.ok, ...swalProps });
+          Swal.fire({ icon: 'error', title: t(messages.errorTitle), text: t(msg), confirmButtonText: t(messages.ok), ...swalProps });
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -328,14 +447,18 @@ const DrupalWebform = ({
 
   // ── Derived display list ──────────────────────────────────────────────────
   const displayFields = useMemo(() => {
-    let visible = fields.filter((f) => f.type !== 'hidden');
+    let visible = fields.filter((f) => f.type !== 'hidden' && fieldIsVisible(f, formData));
     if (excludeSet) visible = visible.filter((f) => !excludeSet.has(f.key));
     visible = visible.map((field) => ({
       ...field,
       ...(fieldOverrides?.[field.key] ?? {}),
+      required: fieldIsRequired(
+        { ...field, ...(fieldOverrides?.[field.key] ?? {}) },
+        formData,
+      ),
     }));
     return applyFieldOrder(visible, fieldOrder);
-  }, [fields, fieldOrder, excludeSet, fieldOverrides]);
+  }, [fields, fieldOrder, excludeSet, fieldOverrides, formData]);
 
   const chunks = useMemo(
     () => buildChunks(displayFields, fieldRows),
@@ -344,7 +467,11 @@ const DrupalWebform = ({
 
   // ── Handlers ──────────────────────────────────────────────────────────────
   const handleChange = (key, value) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
+    const field = fields.find((item) => item.key === key);
+    let next = value;
+    if (field && (field.type === 'tel' || isPhoneField(field))) next = sanitizePhone(value);
+    if (field && isNationalIdField(field)) next = sanitizeNationalId(value);
+    setFormData((prev) => ({ ...prev, [key]: next }));
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: '' }));
   };
 
@@ -360,12 +487,38 @@ const DrupalWebform = ({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
 
-    const validationErrors = validateForm(fields, formData, excludeSet, messages);
+    const activeFields = displayFields.filter((field) => fieldIsVisible(field, formData));
+    const validationErrors = validateForm(activeFields, formData, excludeSet, messages);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      document.getElementById(Object.keys(validationErrors)[0])?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      focusFirstInvalid(validationErrors);
       return;
+    }
+
+    const confirmation = await Swal.fire({
+      ...swalProps,
+      title: t(messages.confirmTitle),
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: t(messages.confirmSend),
+      cancelButtonText: t(messages.cancelLabel),
+      allowEscapeKey: true,
+      focusCancel: true,
+      reverseButtons: true,
+    });
+    if (!confirmation.isConfirmed) {
+      window.requestAnimationFrame(() => submitButtonRef.current?.focus());
+      return;
+    }
+
+    if (beforeSubmit) {
+      const allowed = await beforeSubmit();
+      if (allowed === false) {
+        window.requestAnimationFrame(() => submitButtonRef.current?.focus());
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -373,12 +526,12 @@ const DrupalWebform = ({
 
     try {
       const payload = {
-        ...buildPayload(fields, formData, submitKeyMap),
+        ...buildPayload(activeFields, formData, submitKeyMap),
         ...(extraData ?? {}),
       };
 
       const fileData = {};
-      for (const { key, type, multiple } of fields) {
+      for (const { key, type, multiple } of activeFields) {
         if (type !== 'file') continue;
         const value = formData[key];
         if (multiple) {
@@ -395,35 +548,33 @@ const DrupalWebform = ({
 
       let response;
       if (Object.keys(fileData).length > 0) {
-        // ✅ No baseUrl
         response = await submitWebformWithFile(webformId, payload, fileData);
       } else {
-        // ✅ No baseUrl
         response = await submitWebform(webformId, payload);
       }
 
-      setFormData(getInitialFormData(fields));
-      setErrors({});
-
-      await Swal.fire({
-        icon: 'success',
-        title: messages.successTitle,
-        text: messages.successText,
-        confirmButtonText: messages.ok,
-        ...swalProps,
+      const reference = response?.sid != null && String(response.sid).trim() && String(response.sid).length <= 40
+        ? String(response.sid).trim()
+        : '';
+      saveFormConfirmation({
+        message: t(messages.successMessage),
+        detail: messages.successText && messages.successText !== messages.successMessage ? t(messages.successText) : '',
+        reference,
+        referenceLabel: t(messages.referenceLabel),
       });
-
       onSuccess?.(response);
+      navigate('/');
     } catch (err) {
       if (err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
         setErrors(err.fieldErrors);
+        focusFirstInvalid(err.fieldErrors);
       }
 
       Swal.fire({
         icon: 'error',
-        title: messages.errorTitle,
-        text: err.message || messages.errorGeneric,
-        confirmButtonText: messages.ok,
+        title: t(messages.errorTitle),
+        text: t(messages.errorGeneric),
+        confirmButtonText: t(messages.ok),
         ...swalProps,
       });
       onError?.(err);
@@ -433,22 +584,49 @@ const DrupalWebform = ({
   };
 
   // ── Render helpers ────────────────────────────────────────────────────────
+  const renderRequiredMark = (required) => {
+    if (!required) return null;
+    return (
+      <>
+        <span className="dwf-required" aria-hidden="true"> *</span>
+        <span className="dwf-required-text"> {t(messages.requiredMark)}</span>
+      </>
+    );
+  };
+
   const renderField = (field) => {
     if (field.type === 'hidden') return null;
     const hasError = Boolean(errors[field.key]);
     const fieldId  = field.key;
+    const errorId = `${fieldId}-error`;
+    const exampleId = `${fieldId}-example`;
+    const showPhoneExample = isPhoneField(field);
+    const describedBy = [
+      field.description && field.type !== "checkbox" ? `${fieldId}-desc` : null,
+      showPhoneExample ? exampleId : null,
+      field.type === "file" && (field.fileAccept || field.description || field.maxFilesize) ? `${fieldId}-hint` : null,
+      hasError ? errorId : null,
+    ].filter(Boolean).join(" ") || undefined;
+    const fileHint = field.description
+      || [
+        field.fileAccept ? `${t('الملفات المسموح بها')}: ${field.fileAccept.replaceAll('.', '')}` : '',
+        field.maxFilesize ? `الحد الأقصى لحجم الملف ${field.maxFilesize} ميجابايت` : '',
+      ].filter(Boolean).join('. ');
 
     return (
       <div key={field.key} className="dwf-field">
         {field.type !== 'checkboxes' && field.type !== 'radios' && field.type !== 'checkbox' && (
           <label className="dwf-label" htmlFor={fieldId}>
             {field.title}
-            {field.required && <span className="dwf-required" aria-hidden="true"> *</span>}
+            {renderRequiredMark(field.required)}
           </label>
         )}
 
-        {field.description && field.type !== 'checkbox' && (
+        {field.description && field.type !== 'checkbox' && field.type !== 'file' && (
           <span id={`${fieldId}-desc`} className="dwf-description">{field.description}</span>
+        )}
+        {showPhoneExample && (
+          <span id={exampleId} className="dwf-example">{t(messages.phoneExample)}</span>
         )}
 
         {field.type === 'textarea' ? (
@@ -458,9 +636,9 @@ const DrupalWebform = ({
             placeholder={field.placeholder || undefined}
             value={formData[field.key] ?? ''}
             onChange={(e) => handleChange(field.key, e.target.value)}
-            aria-invalid={hasError}
+            aria-invalid={hasError || undefined}
             aria-required={field.required}
-            aria-describedby={field.description ? `${fieldId}-desc` : undefined}
+            aria-describedby={describedBy}
           />
         ) : field.type === 'select' ? (
           <select
@@ -468,8 +646,9 @@ const DrupalWebform = ({
             className={`dwf-select${hasError ? ' dwf-select--error' : ''}`}
             value={formData[field.key] ?? ''}
             onChange={(e) => handleChange(field.key, e.target.value)}
-            aria-invalid={hasError}
+            aria-invalid={hasError || undefined}
             aria-required={field.required}
+            aria-describedby={describedBy}
           >
             <option value="">— {field.placeholder || 'Select'} —</option>
             {field.options.map((opt) => (
@@ -477,34 +656,50 @@ const DrupalWebform = ({
             ))}
           </select>
         ) : field.type === 'radios' ? (
-          <fieldset className="dwf-fieldset" aria-required={field.required}>
+          <fieldset
+            id={`${fieldId}-group`}
+            className="dwf-fieldset"
+            aria-required={field.required}
+            aria-invalid={hasError || undefined}
+            aria-describedby={describedBy}
+          >
             <legend className="dwf-legend">
               {field.title}
-              {field.required && <span className="dwf-required" aria-hidden="true"> *</span>}
+              {renderRequiredMark(field.required)}
             </legend>
             <div className="dwf-radios">
               {field.options.map((opt) => (
                 <label key={opt.value} className="dwf-radio-label">
                   <input type="radio" className="dwf-radio" name={field.key} value={opt.value}
                     checked={(formData[field.key] ?? '') === opt.value}
-                    onChange={() => handleChange(field.key, opt.value)} />
+                    onChange={() => handleChange(field.key, opt.value)}
+                    aria-invalid={hasError || undefined}
+                    aria-describedby={describedBy} />
                   <span>{opt.label}</span>
                 </label>
               ))}
             </div>
           </fieldset>
         ) : field.type === 'checkboxes' ? (
-          <fieldset className="dwf-fieldset" aria-required={field.required}>
+          <fieldset
+            id={`${fieldId}-group`}
+            className="dwf-fieldset"
+            aria-required={field.required}
+            aria-invalid={hasError || undefined}
+            aria-describedby={describedBy}
+          >
             <legend className="dwf-legend">
               {field.title}
-              {field.required && <span className="dwf-required" aria-hidden="true"> *</span>}
+              {renderRequiredMark(field.required)}
             </legend>
             <div className="dwf-checkboxes">
               {field.options.map((opt) => (
                 <label key={opt.value} className="dwf-checkbox-label">
                   <input type="checkbox" className="dwf-checkbox"
                     checked={Array.isArray(formData[field.key]) && formData[field.key].includes(opt.value)}
-                    onChange={(e) => handleCheckbox(field.key, opt.value, e.target.checked)} />
+                    onChange={(e) => handleCheckbox(field.key, opt.value, e.target.checked)}
+                    aria-invalid={hasError || undefined}
+                    aria-describedby={describedBy} />
                   <span>{opt.label}</span>
                 </label>
               ))}
@@ -518,12 +713,13 @@ const DrupalWebform = ({
               className="dwf-checkbox"
               checked={Boolean(formData[field.key])}
               onChange={(e) => handleChange(field.key, e.target.checked)}
-              aria-invalid={hasError}
+              aria-invalid={hasError || undefined}
               aria-required={field.required}
+              aria-describedby={describedBy}
             />
             <span>
               {field.description || field.title}
-              {field.required && <span className="dwf-required" aria-hidden="true"> *</span>}
+              {renderRequiredMark(field.required)}
             </span>
           </label>
         ) : field.type === 'file' ? (
@@ -539,18 +735,19 @@ const DrupalWebform = ({
                 if (field.multiple) handleChange(field.key, files);
                 else handleChange(field.key, files[0] ?? null);
               }}
-              aria-invalid={hasError}
+              aria-invalid={hasError || undefined}
               aria-required={field.required}
+              aria-describedby={describedBy}
             />
             <span className="dwf-file-text">
               {Array.isArray(formData[field.key]) && formData[field.key].length > 0
                 ? formData[field.key].map((f) => f.name).join(', ')
                 : formData[field.key] instanceof File
                   ? formData[field.key].name
-                  : field.placeholder || 'اضغط لاختيار ملف'}
+                  : field.placeholder || t('اضغط لاختيار ملف')}
             </span>
-            {(field.fileAccept || field.description) && (
-              <span className="dwf-file-hint">{field.description || `الملفات المسموح بها: ${field.fileAccept}`}</span>
+            {(fileHint) && (
+              <span id={`${fieldId}-hint`} className="dwf-file-hint">{fileHint}</span>
             )}
           </label>
         ) : (
@@ -568,15 +765,21 @@ const DrupalWebform = ({
             placeholder={field.placeholder || undefined}
             value={formData[field.key] ?? ''}
             step={field.type === 'number' ? 'any' : undefined}
+            inputMode={
+              isNationalIdField(field) ? 'numeric' :
+              field.type === 'tel' || isPhoneField(field) ? 'tel' :
+              undefined
+            }
+            dir={isNationalIdField(field) || field.type === 'tel' || isPhoneField(field) ? 'ltr' : undefined}
             onChange={(e) => handleChange(field.key, e.target.value)}
-            aria-invalid={hasError}
+            aria-invalid={hasError || undefined}
             aria-required={field.required}
-            aria-describedby={field.description ? `${fieldId}-desc` : undefined}
+            aria-describedby={describedBy}
           />
         )}
 
         {hasError && (
-          <span role="alert" className="dwf-error">{errors[field.key]}</span>
+          <span id={errorId} role="alert" className="dwf-error">{t(errors[field.key])}</span>
         )}
       </div>
     );
@@ -612,7 +815,7 @@ const DrupalWebform = ({
     return (
       <div className="dwf dwf--loading" role="status" aria-live="polite">
         <span className="dwf-spinner" aria-hidden="true" />
-        <span>{messages.loading}</span>
+        <span>{t(messages.loading)}</span>
       </div>
     );
   }
@@ -620,7 +823,7 @@ const DrupalWebform = ({
   if (loadError) {
     return (
       <div className="dwf dwf--error" role="alert">
-        <p className="dwf-message dwf-message--error">{loadError}</p>
+        <p className="dwf-message dwf-message--error">{t(loadError)}</p>
       </div>
     );
   }
@@ -628,10 +831,15 @@ const DrupalWebform = ({
   if (fields.length === 0) {
     return (
       <div className="dwf dwf--empty">
-        <p className="dwf-message">{messages.empty}</p>
+        <p className="dwf-message">{t(messages.empty)}</p>
       </div>
     );
   }
+
+  const formHasUntranslatedLabels = lang === 'en' && fields.some(
+    (field) => containsArabic(field.title) && !hasEnglishEntry(field.title)
+  );
+  if (formHasUntranslatedLabels) return <TranslationUnavailable />;
 
   return (
     <form
@@ -640,14 +848,15 @@ const DrupalWebform = ({
       onSubmit={handleSubmit}
       noValidate
     >
+      <p id="dwf-required-note" className="dwf-required-note">{t(messages.requiredNote)}</p>
       <div className="dwf-fields">
         {chunks.map(renderChunk)}
       </div>
       {beforeActions}
       <div className="dwf-actions">
-        <button type="submit" className="dwf-btn" disabled={submitting} aria-busy={submitting}>
+        <button ref={submitButtonRef} type="submit" className="dwf-btn" disabled={submitting} aria-busy={submitting}>
           {submitIcon ? <span className="dwf-btn-icon" aria-hidden="true">{submitIcon}</span> : null}
-          {submitting ? messages.submitting : (submitLabel ?? messages.submitLabel)}
+          {submitting ? t(messages.submitting) : (submitLabel ?? t(messages.submitLabel))}
         </button>
       </div>
     </form>

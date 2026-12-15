@@ -3,8 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import PageLayout from '../../layout/page_layout/PageLayout';
 import { fetchStationById } from '../../services/api/stationsApi';
 import './Stations.css';
+import { useLanguage } from '../../context/LanguageContext';
+import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
 
 function StationDetails() {
+  const { t } = useLanguage();
   const { id } = useParams();
   const [station, setStation] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -20,6 +23,7 @@ function StationDetails() {
         const item = await fetchStationById(id);
         if (cancelled) return;
         setStation(item);
+        if (item?.untranslated) return;
         if (!item) setError('المحطة غير موجودة.');
       } catch (err) {
         console.error(err);
@@ -51,14 +55,15 @@ function StationDetails() {
       isLoading={loading}
       loadingType="detail"
     >
+      {!loading && station?.untranslated && <TranslationUnavailable />}
       {!loading && error && <p className="stations-empty">{error}</p>}
 
-      {!loading && station && (
+      {!loading && station && !station.untranslated && (
         <article className="station-details">
           <div className="station-details-header">
             <h2 className="station-details-title">{station.title}</h2>
             <Link to="/stations" className="stations-detail-link stations-back-link">
-              العودة إلى الخريطة
+              {t("العودة إلى الخريطة")}
             </Link>
           </div>
 

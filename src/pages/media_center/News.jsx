@@ -4,11 +4,14 @@ import Card from "../../components/card/Card";
 import { fetchMediaCenterNews } from "../../services/api/mediaCenterApi";
 import { excerptText } from "../../utils/drupalParser";
 import "./News.css";
+import { useLanguage } from "../../context/LanguageContext";
+import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
 
 const INITIAL_VISIBLE = 8;
 const LOAD_MORE_STEP = 8;
 
 const News = () => {
+    const { t } = useLanguage();
     const breadcrumb = [
         { title: "الرئيسية", link: "/" },
         { title: "المركز الإعلامي", link: null },
@@ -63,6 +66,7 @@ const News = () => {
             loadingType="cards"
         >
             <div className="cards-list">
+                {news.untranslated && news.length === 0 && <TranslationUnavailable />}
                 {visibleItems.map((item) => (
                     <Card
                         key={item.id}
@@ -89,7 +93,7 @@ const News = () => {
                         className="news-load-more-btn"
                         onClick={handleLoadMore}
                     >
-                        عرض المزيد
+                        {t("عرض المزيد")}
                     </button>
                 </div>
             )}

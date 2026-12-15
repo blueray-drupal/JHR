@@ -5,6 +5,7 @@ import { parseDrupalSingleNode } from "../../utils/drupalParser";
 import { fetchFooterData } from "../../services/api/footerApi";
 import "./ContactUs.css";
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
+import { useLanguage } from "../../context/LanguageContext";
 import facebookIcon from "../../../assets/contact-facebook.png";
 import instagramIcon from "../../../assets/contact-instagram.png";
 import youtubeIcon from "../../../assets/contact-youtube.png";
@@ -12,7 +13,7 @@ import youtubeIcon from "../../../assets/contact-youtube.png";
 const SOCIAL_DEFAULTS = [
     {
         id: "facebook",
-        title: "Facebook",
+        title: "فيسبوك",
         className: "fb",
         icon: facebookIcon,
         link: "https://www.facebook.com/JordanHejazRailay/mentions/",
@@ -20,7 +21,7 @@ const SOCIAL_DEFAULTS = [
     },
     {
         id: "instagram",
-        title: "Instagram",
+        title: "إنستغرام",
         className: "ig",
         icon: instagramIcon,
         link: "https://www.instagram.com/jordan_hejaz_railway_/",
@@ -28,7 +29,7 @@ const SOCIAL_DEFAULTS = [
     },
     {
         id: "youtube",
-        title: "YouTube",
+        title: "يوتيوب",
         className: "yt",
         icon: youtubeIcon,
         link: "https://www.youtube.com/channel/UCe1TR5Upmef5FYdDaLkq9xw",
@@ -45,13 +46,17 @@ const FORM_MESSAGES = {
     successTitle: "تم الإرسال بنجاح",
     successText: "شكراً لتواصلك معنا، سيتم الرد عليك في أقرب وقت.",
     errorTitle: "تعذر الإرسال",
-    errorGeneric: "حدث خطأ، يرجى المحاولة مرة أخرى.",
+    errorGeneric: "تعذر الإرسال. تحقق من الاتصال ثم أعد المحاولة.",
     submitting: "جاري الإرسال...",
     submitLabel: "إرسال",
     ok: "حسناً",
-    fieldRequired: (title) => `${title} مطلوب`,
-    invalidEmail: "يرجى إدخال بريد إلكتروني صحيح",
-    invalidUrl: "يرجى إدخال رابط صحيح",
+    fieldRequired: (title) => `أدخل ${title}`,
+    choiceRequired: (title) => `اختر ${title}`,
+    fileRequired: (title) => `اختر ملفاً في حقل ${title}`,
+    confirmRequired: (title) => `يجب تحديد ${title} قبل الإرسال`,
+    invalidEmail: (title) => `أدخل بريداً إلكترونياً صحيحاً في حقل ${title}`,
+    invalidPhone: (title) => `أدخل رقم هاتف صحيحاً في حقل ${title}، مثل 0791234567`,
+    invalidUrl: (title) => `أدخل رابطاً صحيحاً يبدأ بـ http في حقل ${title}`,
 };
 
 const stripHtml = (html) => (html || "").replace(/<[^>]*>/g, "").trim();
@@ -100,6 +105,7 @@ function ContactInfoText({ title, body }) {
 }
 
 function ContactUs() {
+    const { t } = useLanguage();
     const baseUrl = drupalBaseUrl;
     const [page, setPage] = useState(null);
     const [socialLinks, setSocialLinks] = useState(SOCIAL_DEFAULTS);
@@ -167,7 +173,9 @@ function ContactUs() {
 
                     {/* معلومات الاتصال */}
                     <div className="contact-info-container">
-                        <h2 className="info-header-title">معلومات الاتصال</h2>
+                        {t("معلومات الاتصال") ? (
+                            <h2 className="info-header-title">{t("معلومات الاتصال")}</h2>
+                        ) : null}
                         <ul className="info-list">
                             {contactInfo.map((item) => (
                                 <li key={item.id}>
@@ -182,14 +190,17 @@ function ContactUs() {
                         </ul>
 
                         <div className="social-media-block">
-                            <h3>مواقع التواصل الاجتماعي:</h3>
+                            {t("مواقع التواصل الاجتماعي:") ? (
+                                <h3>{t("مواقع التواصل الاجتماعي:")}</h3>
+                            ) : null}
                             <div className="social-icons">
                                 {socialLinks.map((social) => (
                                     <a
                                         key={social.id}
                                         href={social.link || "#"}
                                         className={`social-btn ${social.className}`}
-                                        title={social.title}
+                                        title={t(social.title)}
+                                        aria-label={t(social.title)}
                                         target={social.link && social.link !== "#" ? "_blank" : undefined}
                                         rel={social.link && social.link !== "#" ? "noreferrer" : undefined}
                                     >
@@ -215,11 +226,15 @@ function ContactUs() {
                 {/* الأرقام الفرعية */}
                 {subNumbers.length > 0 && (
                     <div className="extensions-section">
-                        <div className="extensions-header">
-                            للمزيد من المعلومات يرجى التواصل على الأرقام التالية
-                        </div>
+                        {t("للمزيد من المعلومات يرجى التواصل على الأرقام التالية") ? (
+                            <div className="extensions-header">
+                                {t("للمزيد من المعلومات يرجى التواصل على الأرقام التالية")}
+                            </div>
+                        ) : null}
                         <div className="extensions-content">
-                            <h3 className="sub-header-title">الأرقام الفرعية</h3>
+                            {t("الأرقام الفرعية") ? (
+                                <h3 className="sub-header-title">{t("الأرقام الفرعية")}</h3>
+                            ) : null}
                             <div className="extensions-grid">
                                 {subNumbers.map((item) => (
                                     <div key={item.id} className="ext-box">
