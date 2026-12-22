@@ -350,6 +350,10 @@
   color: var(--heading-color) !important;
 }
 
+[data-theme="dark"] .main-content .service-cards-list .service-card-header h3 {
+  color: #ffffff !important;
+}
+
 [data-theme="dark"] p,
 [data-theme="dark"] li,
 [data-theme="dark"] span:not(.ticker-item):not(.fact-number):not(.card-date):not(.tender-number-badge),
@@ -588,6 +592,29 @@ body.site-grayscale {
 [data-theme="dark"] .legislations-content {
   background-color: transparent !important;
   color: var(--text-color) !important;
+}
+
+[data-theme="dark"] .swal2-popup {
+  background: #1e262b !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .swal2-title,
+[data-theme="dark"] .swal2-html-container,
+[data-theme="dark"] .swal2-html-container p,
+[data-theme="dark"] .swal2-validation-message {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .swal2-confirm,
+[data-theme="dark"] .swal2-cancel,
+[data-theme="dark"] .swal2-deny {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .swal2-icon.swal2-question {
+  border-color: #5ec4db !important;
+  color: #5ec4db !important;
 }
 
 /* ─── Font scaling helpers ─────────────────────────────────────────────── */

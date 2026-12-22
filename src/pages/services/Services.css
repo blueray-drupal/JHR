@@ -53,6 +53,16 @@
     color: var(--primary-color);
 }
 
+[data-theme="dark"] .service-cards-list .service-card-header {
+    background: var(--card-bg);
+    border-bottom-color: var(--border-color);
+}
+
+[data-theme="dark"] .service-cards-list .service-card-header h3,
+[data-theme="dark"] .main-content .service-card-header h3 {
+    color: #ffffff !important;
+}
+
 .service-cards-list .service-card-body {
     display: flex;
     align-items: center;
@@ -195,6 +205,29 @@
 .phone-number:hover,
 .contact-info-box a:hover {
     opacity: 0.85;
+}
+
+[data-theme="dark"] .contact-info-box,
+[data-theme="dark"] .main-content .contact-info-box {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .contact-info-box .contact-title,
+[data-theme="dark"] .contact-info-box .contact-title a,
+[data-theme="dark"] .contact-info-box .contact-title p,
+[data-theme="dark"] .contact-info-box .contact-title strong,
+[data-theme="dark"] .contact-info-box .phone-number,
+[data-theme="dark"] .contact-info-box .phone-number a,
+[data-theme="dark"] .contact-info-box .phone-number p,
+[data-theme="dark"] .main-content .contact-info-box .contact-title,
+[data-theme="dark"] .main-content .contact-info-box .contact-title a,
+[data-theme="dark"] .main-content .contact-info-box .contact-title p,
+[data-theme="dark"] .main-content .contact-info-box .contact-title strong,
+[data-theme="dark"] .main-content .contact-info-box .phone-number,
+[data-theme="dark"] .main-content .contact-info-box .phone-number a,
+[data-theme="dark"] .main-content .contact-info-box .phone-number p {
+    color: #ffffff !important;
 }
 
 .venue-image-wrapper {

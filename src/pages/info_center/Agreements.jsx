@@ -4,6 +4,7 @@ import "./InfoCenter.css";
 import { parseDrupalMultipleNodes } from "../../utils/drupalParser";
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+import EmptyContent from '../../components/emptyContent/EmptyContent';
 import { useLanguage } from "../../context/LanguageContext";
 
 const ITEMS_PER_PAGE = 4;
@@ -101,8 +102,10 @@ function Agreements() {
             loadingType="projects"
         >
             <div className="info-center-container">
-                {files.untranslated && files.length === 0 && <TranslationUnavailable />}
-
+                {files.length === 0 ? (
+                    files.untranslated ? <TranslationUnavailable /> : <EmptyContent />
+                ) : (
+                <>
                 {/* نموذج البحث */}
                 <div className="filter-controls-row">
                     <form className="search-form" onSubmit={handleSearchSubmit}>
@@ -175,7 +178,7 @@ function Agreements() {
                             );
                         })
                     ) : !loading ? (
-                        <div className="no-results">{t("لا توجد نتائج مطابقة لبحثك")}</div>
+                        <div className="no-results">{searchQuery ? t("لا توجد نتائج مطابقة لبحثك") : null}</div>
                     ) : null}
                 </div>
 
@@ -218,6 +221,8 @@ function Agreements() {
                             </button>
                         </div>
                     </div>
+                )}
+                </>
                 )}
             </div>
         </PageLayout>

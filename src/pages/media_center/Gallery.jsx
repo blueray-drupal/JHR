@@ -5,6 +5,7 @@ import "./Gallery.css";
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+import EmptyContent from '../../components/emptyContent/EmptyContent';
 
 function Gallery() {
     const breadcrumb = [
@@ -95,7 +96,9 @@ function Gallery() {
             loadingType="gallery"
         >
 
-            {images.untranslated && images.length === 0 && <TranslationUnavailable />}
+            {images.length === 0 && (
+                images.untranslated ? <TranslationUnavailable /> : <EmptyContent />
+            )}
             <div className="albums-grid">
                 {images.map((album) => {
                     const photos = Array.isArray(album.field_media_gallery)

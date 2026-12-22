@@ -1,0 +1,18 @@
+.empty-content {
+    margin: 0;
+    padding: 28px 20px;
+    border: 1px dashed #c5a56d;
+    border-radius: 10px;
+    background: rgba(197, 165, 109, 0.14);
+    color: inherit;
+    text-align: center;
+    font-family: Cairo, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+[data-theme="dark"] .empty-content {
+    color: #ffffff;
+    border-color: #c5a56d;
+}

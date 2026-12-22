@@ -4,6 +4,7 @@ import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { ABOUT_SIDEBAR } from './aboutConfig';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+import EmptyContent from '../../components/emptyContent/EmptyContent';
 import './About.css';
 
 const formatYear = (date) => {
@@ -133,6 +134,7 @@ function AboutPage({ sectionPosition }) {
                 );
 
             case 'board_of_directors':
+                if (boardItems.length === 0) return <EmptyContent />;
                 return (
                     <div className="about-table-wrapper">
                         <table className="about-table">
@@ -170,6 +172,7 @@ function AboutPage({ sectionPosition }) {
                 ) : null;
 
             case 'directors_general':
+                if (directorItems.length === 0) return <EmptyContent />;
                 return (
                     <div className="about-table-wrapper">
                         <table className="about-table">

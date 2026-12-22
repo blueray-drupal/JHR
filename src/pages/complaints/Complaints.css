@@ -99,6 +99,13 @@ background: #3EA4C2;
     flex-shrink: 0;
 }
 
+[data-theme="dark"] .main-content .btn-link,
+[data-theme="dark"] .main-content .btn-link:hover,
+[data-theme="dark"] .btn-link,
+[data-theme="dark"] .btn-link:hover {
+    color: #ffffff !important;
+}
+
 /* Card 2: Mobile Apps */
 .apps-download-card {
     border: 1px solid var(--border-color);

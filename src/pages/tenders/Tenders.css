@@ -170,6 +170,12 @@
     min-width: 0;
 }
 
+[data-theme="dark"] .tender-card-description,
+[data-theme="dark"] .main-content .tender-card-description,
+[data-theme="dark"] .full-content .tender-card-description {
+    color: #ffffff !important;
+}
+
 @media (max-width: 768px) {
     .tender-card {
         flex-direction: column;

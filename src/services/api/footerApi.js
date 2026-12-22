@@ -58,7 +58,6 @@ export const defaultPolicyLinks = [
     { id: "policy-disclaimer", title: "إخلاء المسؤولية", link: "/Disclaimer" },
     { id: "policy-accessibility", title: "سياسة سهولة التصفح", link: "/Easy-browsing-policy" },
     { id: "policy-cookies", title: "سياسة ملفات تعريف الارتباط", link: "/Cookie-Policy" },
-    { id: "policy-ip", title: "حقوق الملكية الفكرية", link: "/Intellectual-Property-Rights" },
 ];
 
 const policyPath = (link) => getLinkUri(link).split("?")[0].replace(/\/+$/, "").toLowerCase();
@@ -78,6 +77,7 @@ const mergePolicyLinks = (items) => {
     });
 
     fromDrupal.forEach((item) => {
+        if (policyPath(item.link) === "/intellectual-property-rights") return;
         merged.push(item);
     });
 

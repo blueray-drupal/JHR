@@ -74,10 +74,10 @@
 }
 
 [data-theme="dark"] .sitemap-link {
-    color: #cbd5e1;
+    color: #ffffff !important;
     border-inline-start-color: #0C6F8C;
 }
 
 [data-theme="dark"] .sitemap-link:hover {
-    color: #5ec4db;
+    color: #5ec4db !important;
 }

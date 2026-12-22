@@ -6,6 +6,7 @@ import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import FileSize from '../../components/fileSize/FileSize';
 import { useLanguage } from '../../context/LanguageContext';
 import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+import EmptyContent from '../../components/emptyContent/EmptyContent';
 
 const BUDGET_DATA = [
     {
@@ -75,9 +76,8 @@ function Budget() {
                 const files = allFiles.filter(
                     file => file.field_type_of_files === "lmwzn"
                 )
-                console.log(files[0].files);
-
-                setFiles(files[0].files);
+                const sectionFiles = files[0]?.files;
+                setFiles(Array.isArray(sectionFiles) ? sectionFiles : []);
 
 
 
@@ -115,8 +115,9 @@ function Budget() {
             loadingType="files"
         >
             <div className="info-center-container">
-                {files.untranslated && files.length === 0 && <TranslationUnavailable />}
-
+                {files.length === 0 ? (
+                    files.untranslated ? <TranslationUnavailable /> : <EmptyContent />
+                ) : (
                 <div className="documents-grid">
                     {files.map((item) => (
                         <div key={item.id} className="document-card">
@@ -197,6 +198,7 @@ function Budget() {
                         </div>
                     ))}
                 </div>
+                )}
             </div>
         </PageLayout>
     );

@@ -213,6 +213,10 @@
   overflow: hidden;
 }
 
+[data-theme="dark"] .news-card-summary {
+  color: #ffffff !important;
+}
+
 .news-card-link {
   color: var(--primary-color, #0d748d);
   text-decoration-line: underline;

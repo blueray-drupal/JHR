@@ -265,6 +265,19 @@
     border: none;
 }
 
+[data-theme="dark"] .about-table tbody td,
+[data-theme="dark"] .about-table td:nth-child(2),
+[data-theme="dark"] .about-table tbody td.col-index,
+[data-theme="dark"] .about-table td:first-child {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .position-badge.vice,
+[data-theme="dark"] .position-badge.default {
+    background: #243038;
+    color: #ffffff !important;
+}
+
 .org-chart-image {
     width: 100%;
     overflow: hidden;

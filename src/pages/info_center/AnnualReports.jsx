@@ -6,6 +6,7 @@ import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import FileSize from '../../components/fileSize/FileSize';
 import { useLanguage } from '../../context/LanguageContext';
 import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+import EmptyContent from '../../components/emptyContent/EmptyContent';
 
 const ANNUAL_REPORTS_DATA = [
     {
@@ -84,9 +85,8 @@ function AnnualReports() {
                 const files = allFiles.filter(
                     file => file.field_type_of_files === "ltqryr_lsnwy"
                 )
-                console.log(files[0].files);
-
-                setFiles(files[0].files);
+                const sectionFiles = files[0]?.files;
+                setFiles(Array.isArray(sectionFiles) ? sectionFiles : []);
 
 
 
@@ -124,7 +124,9 @@ function AnnualReports() {
             loadingType="files"
         >
             <div className="info-center-container">
-                {files.untranslated && files.length === 0 && <TranslationUnavailable />}
+                {files.length === 0 ? (
+                    files.untranslated ? <TranslationUnavailable /> : <EmptyContent />
+                ) : (
                 <div className="reports-table-container">
                     <table className="reports-table">
                         <thead>
@@ -191,6 +193,7 @@ function AnnualReports() {
                         </tbody>
                     </table>
                 </div>
+                )}
             </div>
         </PageLayout>
     );

@@ -136,7 +136,18 @@
 [data-theme="dark"] .page-print-btn,
 [data-theme="dark"] .page-share-btn,
 [data-theme="dark"] .page-share-option {
-    color: var(--text-color);
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .page-share-menu {
+    background: var(--card-bg, #1e262b);
+    border-color: var(--border-color, #2d3748);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .page-share-option:hover {
+    background: #243038;
+    color: #ffffff !important;
 }
 
 .page-share-btn {

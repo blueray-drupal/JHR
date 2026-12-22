@@ -4,6 +4,7 @@ import Card from "../../components/card/Card";
 import Pagination from "../../components/pagination/Pagination";
 import { fetchMediaCenterByClassification } from "../../services/api/mediaCenterApi";
 import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
+import EmptyContent from "../../components/emptyContent/EmptyContent";
 import { excerptText } from "../../utils/drupalParser";
 
 const ITEMS_PER_PAGE = 8;
@@ -65,7 +66,9 @@ const Events = () => {
             loadingType="cards"
         >
             <div className="cards-list">
-                {items.untranslated && items.length === 0 && <TranslationUnavailable />}
+                {items.length === 0 && (
+                    items.untranslated ? <TranslationUnavailable /> : <EmptyContent />
+                )}
                 {pageItems.map((item) => (
                     <Card
                         key={item.id}

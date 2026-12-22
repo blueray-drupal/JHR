@@ -4,6 +4,7 @@ import { parseDrupalMultipleNodes } from "../../utils/drupalParser";
 import "./UsefulLinks.css";
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import TranslationUnavailable, { carryUntranslated } from '../../components/translation/TranslationUnavailable';
+import EmptyContent from '../../components/emptyContent/EmptyContent';
 
 // تجميع الروابط حسب التصنيف (Taxonomy Term) مع الحفاظ على ترتيب المصطلحات
 const groupLinksByType = (links) => {
@@ -67,7 +68,9 @@ function UsefulLinks() {
             loadingType="useful-links"
         >
             <div className="useful-links-container">
-                {groups.untranslated && groups.length === 0 && <TranslationUnavailable />}
+                {groups.length === 0 && (
+                    groups.untranslated ? <TranslationUnavailable /> : <EmptyContent />
+                )}
                 {groups.map((group) => (
                     <section key={group.id} className="useful-links-group">
                         <h2 className="useful-links-group-title">{group.name}</h2>

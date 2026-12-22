@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { parseDrupalMultipleNodes } from '../../utils/drupalParser';
 import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+import EmptyContent from '../../components/emptyContent/EmptyContent';
 import { useLanguage } from '../../context/LanguageContext';
 
 const ITEMS_PER_PAGE = 3;
@@ -108,8 +109,10 @@ function Projects() {
             loadingType="projects"
         >
             <div className="info-center-container projects-page">
-                {projects.untranslated && projects.length === 0 && <TranslationUnavailable />}
-
+                {projects.length === 0 ? (
+                    projects.untranslated ? <TranslationUnavailable /> : <EmptyContent />
+                ) : (
+                <>
                 <div className="filter-controls-row">
                     <p className="filter-instruction">
                         {t("للاطلاع على مشاريع المؤسسة، يرجى اختيار التصنيف")}
@@ -183,7 +186,7 @@ function Projects() {
                             );
                         })
                     ) : !isLoading ? (
-                        <div className="no-results">{t("لا توجد نتائج مطابقة لبحثك")}</div>
+                        <div className="no-results">{searchQuery || selectedCategory !== "all" ? t("لا توجد نتائج مطابقة لبحثك") : null}</div>
                     ) : null}
                 </div>
 
@@ -225,6 +228,8 @@ function Projects() {
                             </button>
                         </div>
                     </div>
+                )}
+                </>
                 )}
             </div>
         </PageLayout>

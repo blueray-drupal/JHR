@@ -142,3 +142,16 @@
     margin: 0;
     color: var(--text-color);
 }
+
+[data-theme="dark"] .jobs-wrapper .link-job,
+[data-theme="dark"] .main-content .jobs-wrapper .link-job,
+[data-theme="dark"] .full-content .jobs-wrapper .link-job,
+[data-theme="dark"] .main-content .jobs-wrapper .link-job:hover,
+[data-theme="dark"] .full-content .jobs-wrapper .link-job:hover {
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .jobs-wrapper .link-job svg {
+    color: #ffffff;
+    stroke: #ffffff;
+}

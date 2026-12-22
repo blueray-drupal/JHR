@@ -169,6 +169,7 @@ export const EN = {
     "لا توجد نتائج مطابقة لبحثك": "No results match your search.",
     "سنة من التاريخ": "Years of history",
     "الترجمة غير متوفرة حالياً": "Translation is not available yet.",
+    "لا يوجد محتوى منشور": "No published content",
     "أشهر": "Months",
     "أيام": "Days",
     "ساعات": "Hours",

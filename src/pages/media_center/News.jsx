@@ -6,6 +6,7 @@ import { excerptText } from "../../utils/drupalParser";
 import "./News.css";
 import { useLanguage } from "../../context/LanguageContext";
 import TranslationUnavailable from "../../components/translation/TranslationUnavailable";
+import EmptyContent from "../../components/emptyContent/EmptyContent";
 
 const INITIAL_VISIBLE = 8;
 const LOAD_MORE_STEP = 8;
@@ -66,7 +67,9 @@ const News = () => {
             loadingType="cards"
         >
             <div className="cards-list">
-                {news.untranslated && news.length === 0 && <TranslationUnavailable />}
+                {news.length === 0 && (
+                    news.untranslated ? <TranslationUnavailable /> : <EmptyContent />
+                )}
                 {visibleItems.map((item) => (
                     <Card
                         key={item.id}

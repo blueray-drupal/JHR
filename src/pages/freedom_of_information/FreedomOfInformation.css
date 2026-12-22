@@ -412,9 +412,14 @@
     background: var(--card-bg);
 }
 
+[data-theme="dark"] .foi-notice {
+    background: transparent;
+    border-color: transparent;
+}
+
 [data-theme="dark"] .foi-form .foi-notice-list li,
 [data-theme="dark"] .main-content .foi-notice-list li {
-    color: #3d3424;
+    color: #ffffff;
 }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */

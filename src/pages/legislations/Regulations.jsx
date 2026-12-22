@@ -6,6 +6,7 @@ import { drupalBaseUrl } from '../../services/api/drupalUrl';
 import FileSize from '../../components/fileSize/FileSize';
 import { useLanguage } from '../../context/LanguageContext';
 import TranslationUnavailable from '../../components/translation/TranslationUnavailable';
+import EmptyContent from '../../components/emptyContent/EmptyContent';
 
 
 
@@ -32,10 +33,8 @@ function Regulations() {
                 const filteredFiles = allFiles.filter(
                     file => file.field_classification === "regulations"
                 )
-                console.log(allFiles);
-                console.log(filteredFiles[0].files);
-
-                setFiles(filteredFiles[0].files);
+                const sectionFiles = filteredFiles[0]?.files;
+                setFiles(Array.isArray(sectionFiles) ? sectionFiles : []);
 
 
 
@@ -71,7 +70,9 @@ function Regulations() {
             loadingType="files"
         >
             <div className="info-center-container">
-                {files.untranslated && files.length === 0 && <TranslationUnavailable />}
+                {files.length === 0 ? (
+                    files.untranslated ? <TranslationUnavailable /> : <EmptyContent />
+                ) : (
                 <div className="reports-table-container">
                     <table className="reports-table">
                         <thead>
@@ -138,6 +139,7 @@ function Regulations() {
                         </tbody>
                     </table>
                 </div>
+                )}
             </div>
         </PageLayout>
     );
